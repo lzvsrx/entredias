@@ -4,7 +4,7 @@ O **EntreDias** é uma aplicação web em português para organizar o dia a dia 
 
 O projeto pertence a **Luiz Otavio Valenzi Sousa e Stéphanie Baganha Junqueira**.
 
-**[Abrir o EntreDias](https://ed.projetodaia.workers.dev/)** · [Experimentar sem conta](https://entredias.projetodaia.workers.dev/app?local=1) · [Relatar um problema](https://github.com/lzvsrx/entredias/issues/new)
+**[Abrir o EntreDias](https://ed-projetosaude.pages.dev/)** · [Experimentar sem conta](https://entredias.projetodaia.workers.dev/app?local=1) · [Relatar um problema](https://github.com/lzvsrx/entredias/issues/new)
 
 ![Ilustração do EntreDias com uma lua sobre montanhas violetas e um lago ao anoitecer](site/assets/entredias-compartilhar.jpg)
 
@@ -84,14 +84,15 @@ Abra **http://localhost:8787**. O Wrangler usa um banco local separado da produ�
 | `migrations/` | Esquema do banco D1 e suas atualizações. |
 | `scripts/update-medlineplus.py` | Gera o índice internacional a partir do catálogo público do MedlinePlus. |
 | `wrangler.jsonc` | Configuração do Worker, dos arquivos estáticos e do banco. |
-| `wrangler-link.jsonc` | Configuração do Worker que encaminha o link curto ao site. |
+| `link-curto/` | Arquivos do redirecionamento publicado no Cloudflare Pages. |
+| `wrangler-link.jsonc` | Configuração do Worker que mantém o link curto anterior. |
 | `.github/workflows/pages.yml` | Publicação da edição estática no GitHub Pages. |
 
 Para atualizar o catálogo internacional, execute `python3 scripts/update-medlineplus.py`, confira a alteração em `site/international-topics.mjs` e publique a nova versão.
 
 ## Publicação e testes
 
-A versão completa está no **Cloudflare Workers**. Para divulgação, use **[ed.projetodaia.workers.dev](https://ed.projetodaia.workers.dev/)**. O endereço curto encaminha para o endereço em que as contas e os dados locais funcionam. Para publicar o redirecionamento, execute `npx wrangler deploy --config wrangler-link.jsonc`. O GitHub hospeda o código e mantém uma edição estática no GitHub Pages para uso no modo local. A publicação no Cloudflare é feita pelo Wrangler com acesso autorizado à conta. Para publicação automática no Cloudflare, é preciso conectar a branch `main` no painel **Workers & Pages → Settings → Builds**. [Integração com o GitHub](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/)
+A versão completa está no **Cloudflare Workers**. Para divulgação, use **[ed-projetosaude.pages.dev](https://ed-projetosaude.pages.dev/)**. O endereço curto encaminha para o endereço em que as contas e os dados locais funcionam. Para publicar o redirecionamento, execute `../node_modules/.bin/wrangler pages deploy . --project-name ed-projetosaude --branch main` na pasta `link-curto/` após instalar as dependências do projeto. O GitHub hospeda o código e mantém uma edição estática no GitHub Pages para uso no modo local. A publicação no Cloudflare é feita pelo Wrangler com acesso autorizado à conta. Para publicação automática no Cloudflare, é preciso conectar a branch `main` no painel **Workers & Pages → Settings → Builds**. [Integração com o GitHub](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/)
 
 ```sh
 npm ci
