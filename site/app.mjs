@@ -1,5 +1,6 @@
 import { respond } from './assistant.mjs';
 import { careSources, guides } from './care-guide.mjs';
+import { sourceInstitution } from './health-sources.mjs';
 
 const byId = id => document.getElementById(id);
 const key = 'entredias-v1';
@@ -265,15 +266,21 @@ function showMoreLibraryEntries(openGuide = false) {
         }
         const treatmentSource = element('a', entry.treatment.source[0]);
         treatmentSource.href = entry.treatment.source[1];
+        const credit = element('p', 'Fonte do detalhamento · ');
+        credit.className = 'source-credit';
+        credit.append(treatmentSource);
         details.append(
           element('h3', 'Medicamentos e outros métodos de cuidado'), list,
           element('h3', 'Como a equipe acompanha'), element('p', entry.treatment.followup),
-          treatmentSource,
+          credit,
         );
       }
       const source = element('a', entry.source[0]);
       source.href = entry.source[1];
-      details.append(source);
+      const credit = element('p', 'Fonte da ficha · ');
+      credit.className = 'source-credit';
+      credit.append(source);
+      details.append(credit);
       if (entry.internationalTopic) {
         const international = element('div', '');
         international.className = 'entry-actions';
@@ -300,7 +307,7 @@ function showMoreLibraryEntries(openGuide = false) {
     link.href = entry.url;
     link.setAttribute('aria-label', link.textContent + ' — ' + entry.title);
     const row = element('li', '');
-    row.append(element('h3', entry.title), element('p', libraryNames[entry.category]), link);
+    row.append(element('h3', entry.title), element('p', libraryNames[entry.category] + ' · ' + sourceInstitution(entry.url)), link);
     list.append(row);
   }
   displayed += next.length;
@@ -582,6 +589,7 @@ function ask(message) {
   reply.className = 'reply';
   if (result.section || result.emergency) {
     const link = element('a', result.emergency ? 'Ligar para o SAMU 192' : 'Abrir ' + sections[result.section]);
+    link.className = 'reply-action';
     link.href = result.emergency ? 'tel:192' : '#' + result.section;
     if (result.section === 'biblioteca') link.addEventListener('click', () => {
       libraryQuestion = question;
@@ -592,6 +600,16 @@ function ask(message) {
       openGuide(true);
     });
     reply.append(document.createElement('br'), link);
+  }
+  if (result.sources?.length) {
+    const credits = element('span', 'Leituras relacionadas');
+    credits.className = 'reply-sources';
+    for (const [label, url] of result.sources) {
+      const source = element('a', label);
+      source.href = url;
+      credits.append(source);
+    }
+    reply.append(credits);
   }
   const log = byId('messages');
   log.append(user, reply);

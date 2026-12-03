@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Consulte as instituições, documentos e catálogos usados nas fichas, no assistente e na biblioteca de saúde do EntreDias.">
+<title>Fontes e créditos | EntreDias</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="public-preferences.mjs"></script>
+<script type="module" src="source-credits.mjs"></script>
+</head>
+<body class="public-page">
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<header class="public-header">
+  <a class="brand" href="./"><span class="mark" aria-hidden="true">✳</span> EntreDias</a>
+  <div class="presentation-actions">
+    <a href="app.html?local=1#biblioteca">Biblioteca de saúde</a>
+    <details class="public-reading">
+      <summary>Ajustar leitura</summary>
+      <label><input type="checkbox" id="public-large"> Texto maior</label>
+      <label><input type="checkbox" id="public-contrast"> Alto contraste</label>
+    </details>
+  </div>
+</header>
+<main id="main" class="sources-page" tabindex="-1">
+  <h1>Fontes e créditos</h1>
+  <p>Consulte os documentos de origem por assunto. O EntreDias redige fichas educativas e indica a instituição responsável pelo material original. A equipe de saúde define o cuidado individual.</p>
+  <nav class="guide-nav" aria-label="Seções das fontes">
+    <ul>
+      <li><a href="#fichas">Fichas por condição</a></li>
+      <li><a href="#catalogos">Catálogos e protocolos</a></li>
+      <li><a href="#assistente">Assistente e plano de cuidado</a></li>
+      <li><a href="#internacionais">Fontes internacionais</a></li>
+    </ul>
+  </nav>
+
+  <section class="panel guidance" aria-labelledby="fichas">
+    <h2 id="fichas">Fichas por condição</h2>
+    <p>Abra um tema para identificar quais fontes embasam a ficha e o detalhamento de tratamentos.</p>
+    <div id="condition-credits"></div>
+  </section>
+
+  <section class="panel guidance" aria-labelledby="catalogos">
+    <h2 id="catalogos">Catálogos e protocolos brasileiros</h2>
+    <p>Cada resultado da biblioteca indica a instituição e oferece acesso ao documento original.</p>
+    <dl>
+      <dt>Temas e condições</dt>
+      <dd><a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z">Ministério da Saúde · Saúde de A a Z</a>. O índice também inclui materiais da Biblioteca Virtual em Saúde do Ministério.</dd>
+      <dt>Protocolos, diretrizes e tecnologias do SUS</dt>
+      <dd><a href="https://www.gov.br/conitec/pt-br/assuntos/avaliacao-de-tecnologias-em-saude/protocolos-clinicos-e-diretrizes-terapeuticas/pcdt">Conitec e Ministério da Saúde · Protocolos Clínicos e Diretrizes Terapêuticas</a>.</dd>
+      <dt>Especialidades e áreas de atuação</dt>
+      <dd><a href="https://sistemas.cfm.org.br/normas/arquivos/resolucoes/BR/2026/2472_2026.pdf">Conselho Federal de Medicina · Resolução nº 2.472/2026, listas A e B (PDF)</a>.</dd>
+      <dt>Informações oficiais de medicamentos</dt>
+      <dd><a href="https://www.gov.br/anvisa/pt-br/sistemas/bulario-eletronico">Agência Nacional de Vigilância Sanitária · Bulário Eletrônico</a>.</dd>
+    </dl>
+    <h3>Guias complementares da biblioteca</h3>
+    <ul id="guide-credits" class="source-links"></ul>
+  </section>
+
+  <section class="panel guidance" aria-labelledby="assistente">
+    <h2 id="assistente">Assistente e plano de cuidado</h2>
+    <p>O assistente usa respostas escritas para o EntreDias. Nos temas de saúde, a resposta indica leituras relacionadas. As perguntas sobre organização da rotina, do diário e da consulta foram elaboradas pelo projeto.</p>
+    <ul id="assistant-credits" class="source-links"></ul>
+  </section>
+
+  <section class="panel guidance" aria-labelledby="internacionais">
+    <h2 id="internacionais">Fontes internacionais</h2>
+    <dl>
+      <dt>MedlinePlus e catálogo em inglês e espanhol</dt>
+      <dd><a href="https://medlineplus.gov/xml.html">Biblioteca Nacional de Medicina dos Estados Unidos (NLM) · Arquivos XML do MedlinePlus</a>. O EntreDias usa títulos, sinônimos e links. Os textos permanecem nas páginas originais. A data do índice aparece no <a href="app.html?local=1#biblioteca-internacional">catálogo internacional</a>.</dd>
+      <dt>Classificação e temas de saúde</dt>
+      <dd><a href="https://www.who.int/standards/classifications/classification-of-diseases/international-classification-of-diseases">Organização Mundial da Saúde · Classificação Internacional de Doenças (CID)</a>, <a href="https://www.who.int/health-topics">Organização Mundial da Saúde · Temas de saúde</a> e <a href="https://www.paho.org/es/temas">Organização Pan-Americana da Saúde · Temas de saúde</a>.</dd>
+      <dt>Doenças raras</dt>
+      <dd><a href="https://www.orpha.net/pt/disease/encyclopedia">Orphanet · Enciclopédia de doenças raras</a>.</dd>
+      <dt>Exames, tratamentos e diretrizes</dt>
+      <dd><a href="https://www.nhs.uk/conditions/">NHS · Condições de saúde</a>, <a href="https://www.nhs.uk/tests-and-treatments/">NHS · Exames e tratamentos</a>, <a href="https://www.nice.org.uk/guidance">NICE · Diretrizes clínicas</a> e <a href="https://www.healthdirect.gov.au/health-topics">Healthdirect Australia · Temas de saúde</a>.</dd>
+    </dl>
+  </section>
+  <footer>EntreDias · Projeto de <strong>Luiz Otavio Valenzi Sousa</strong></footer>
+</main>
+</body>
+</html>
