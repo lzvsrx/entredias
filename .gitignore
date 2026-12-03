@@ -5,3 +5,7 @@
 /.aws/
 .env
 .env.*
+
+/.wrangler/
+/.dev.vars
+/.dev.vars.*

@@ -16,6 +16,14 @@ Com o terminal aberto, acesse http://127.0.0.1:8000 no Chrome ou Firefox. O scri
 
 O projeto usa HTML, CSS e JavaScript, sem compilação, banco de dados ou chave de API. No GitHub, selecione **Settings → Pages → Source → GitHub Actions**. O fluxo **Publicar EntreDias** envia a pasta `site/` ao GitHub Pages em cada atualização dessa pasta na branch `main`. Também pode ser executado manualmente em **Actions**. O endereço publicado aparece em **Settings → Pages**. [Documentação do GitHub Pages](https://docs.github.com/pt/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
+### Cloudflare Workers
+
+O arquivo `wrangler.jsonc` publica a pasta `site/` na raiz do Worker `entredias`. No painel **Workers & Pages**, crie um Worker a partir do repositório GitHub `lzvsrx/entredias`, com a branch de produção `main` e o comando de publicação `npx wrangler@4.170.0 deploy`. Não é necessário definir um comando de compilação. Com a integração habilitada, atualizações da branch disparam a publicação automaticamente. [Integração com GitHub](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/)
+
+Para testar a configuração localmente, use `npx wrangler@4.170.0 dev`. Uma conta Cloudflare com acesso ao Worker é necessária para publicar. O endereço de produção aparece no painel.
+
+Os registros que já existem no navegador ficam vinculados ao endereço do GitHub Pages. Ao mudar de endereço, o navegador abre um espaço de armazenamento separado. O diário e o plano podem ser baixados em texto a partir do endereço antigo.
+
 ## Testar com usuários
 
 Compartilhe o endereço do GitHub Pages e use dados fictícios durante os testes. Peça que a pessoa adicione um cuidado, salve uma anotação, pesquise uma condição na biblioteca e experimente texto maior e alto contraste. Para registrar um problema, use a aba **Issues** com o navegador, a página e os passos para reproduzi-lo. Remova informações pessoais e de saúde de prints e relatos.
@@ -43,6 +51,6 @@ A rotina permite escolher dias da semana e editar o cuidado. O diário permite r
 
 ## Contas e sincronização
 
-O GitHub armazena o código e publica o site. O [GitHub Pages](https://docs.github.com/pt/pages/getting-started-with-github-pages/what-is-github-pages) é uma hospedagem estática. O teste atual usa armazenamento local no navegador, sem conta ou sincronização entre aparelhos. Use dados fictícios.
+O GitHub armazena o código e publica o site. A publicação atual contém o site estático. A configuração do Cloudflare Workers permite acrescentar uma API e um banco privado em uma próxima etapa. O teste atual usa armazenamento local no navegador, sem conta ou sincronização entre aparelhos. Use dados fictícios.
 
 Para oferecer cadastro e sincronização em uma versão futura, a aplicação precisa de um serviço de identidade e um backend com banco privado. A API precisa verificar a sessão e o dono do registro em cada acesso, e a produção precisa de controles de segurança, exclusão e recuperação de dados. Dados de usuários e credenciais devem ficar fora do repositório, dos artefatos e dos logs de publicação. [Limites do GitHub Pages](https://docs.github.com/pt/pages/getting-started-with-github-pages/github-pages-limits)
