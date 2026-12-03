@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crie sua conta | EntreDias</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="account.mjs"></script>
+<script type="module" src="public-preferences.mjs"></script>
+</head>
+<body class="public-page">
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<header class="public-header">
+  <a class="brand" href="./"><span class="mark" aria-hidden="true">✳</span> EntreDias</a>
+  <a href="./">Apresentação</a>
+  <details class="public-reading">
+    <summary>Ajustar leitura</summary>
+    <label><input type="checkbox" id="public-large"> Texto maior</label>
+    <label><input type="checkbox" id="public-contrast"> Alto contraste</label>
+  </details>
+</header>
+<main id="main" class="account-page" tabindex="-1">
+  <section class="panel">
+    <h1>Crie sua conta</h1>
+    <p>Escolha como quer ser chamado. Depois, confirme a chave de acesso no seu aparelho.</p>
+    <form id="account-form" data-mode="register">
+      <label for="account-name">Como você quer ser chamado?</label><input id="account-name" required maxlength="64" autocomplete="nickname">
+      <button class="button" disabled>Criar conta com chave de acesso</button>
+    </form>
+    <p id="account-status" role="status"></p>
+    <details><summary>O que é uma chave de acesso?</summary><p>Seu aparelho confirma sua identidade com o PIN, a biometria ou a chave de segurança que você já usa. O EntreDias recebe a confirmação, sem receber seu PIN ou biometria. Para usar outro aparelho, ele precisa ter acesso à mesma chave.</p></details>
+    <p><a href="login.html">Já tenho conta</a></p>
+    <p><a href="app.html?local=1">Usar sem conta neste navegador</a></p>
+  </section>
+</main>
+</body>
+</html>

@@ -3,6 +3,34 @@
   "compatibility_date": "2026-12-03",
   "assets": {
     "directory": "./site",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "APP_DB",
+      "database_name": "entredias",
+      "database_id": "995f5ab6-3f85-4f10-b4dc-a37545d742d9"
+    }
+  ],
+  "main": "server/worker.mjs",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "vars": {
+    "APP_ORIGIN": "https://entredias.projetodaia.workers.dev"
+  },
+  "ratelimits": [
+    {
+      "name": "AUTH_LIMIT",
+      "namespace_id": "7310",
+      "simple": {
+        "limit": 24,
+        "period": 60
+      }
+    }
+  ]
 }

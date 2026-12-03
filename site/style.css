@@ -172,3 +172,26 @@ summary { cursor: pointer; padding-block: .65rem; }
   .hero-art, .tile { display: none; }
   .hero, .card, .button { border: 1px solid CanvasText; }
 }
+
+.public-page { display: block; }
+.public-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 1.15rem clamp(1rem, 5vw, 5rem);
+}
+.public-header > a:last-child { padding-block: .65rem; }
+.public-page main { padding-top: clamp(1rem, 3vw, 2rem); }
+.public-actions, .account-strip { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; }
+.public-actions > a { min-height: 2.75rem; display: inline-flex; align-items: center; }
+.hero .public-actions > a:not(.button) { color: #fff9f6; }
+.account-page { max-width: 40rem; }
+.account-page .panel { padding: clamp(1rem, 5vw, 2.5rem); }
+.account-page form { margin-block: 1.25rem; }
+.account-strip { padding-block: .65rem; color: var(--muted); overflow-wrap: anywhere; }
+
+.public-reading label { display: inline-flex; align-items: center; min-height: 2.75rem; gap: .3rem; padding-inline-end: .6rem; }

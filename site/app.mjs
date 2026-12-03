@@ -17,14 +17,59 @@ const sections = {
 };
 let storageIssue = false;
 let state = emptyState();
-try {
-  const stored = JSON.parse(localStorage.getItem(key));
-  if (stored && Array.isArray(stored.tasks) && Array.isArray(stored.notes)) {
-    state = { ...state, ...stored };
-  }
-} catch {
-  storageIssue = true;
+let account = null;
+let pending = null;
+let saving = false;
+let blocked = false;
+let syncFailed = false;
+let lockingAccount = false;
+const localMode = new URLSearchParams(location.search).has('local');
+
+async function accountRequest(path, method = 'GET', payload) {
+  const response = await fetch('./api/' + path, {
+    method,
+    signal: AbortSignal.timeout(12000),
+    ...(payload ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) } : {}),
+  });
+  const data = await response.json();
+  if (!response.ok) throw Object.assign(new Error(data.error), { status: response.status });
+  return data;
 }
+
+if (!localMode) {
+  try {
+    account = (await accountRequest('session')).account;
+    if (!account) location.replace('login.html');
+    else if (account.data) state = { ...state, ...account.data };
+  } catch {
+    storageIssue = true;
+  }
+  if (!account) {
+    // Keep the private workspace closed when the account check cannot complete.
+    document.querySelectorAll('.view, .sidebar nav, .top, .account-strip').forEach(item => { item.hidden = true; });
+    const message = document.createElement('p');
+    message.textContent = storageIssue ? 'Não foi possível acessar a conta.' : 'Abrindo a página de entrada…';
+    const demo = document.createElement('a');
+    demo.href = 'app.html?local=1';
+    demo.textContent = 'Experimentar sem conta';
+    byId('status').append(message, demo);
+  }
+}
+
+function readLocal() {
+  const stored = JSON.parse(localStorage.getItem(key));
+  return stored && Array.isArray(stored.tasks) && Array.isArray(stored.notes) ? stored : null;
+}
+
+if (localMode) {
+  try {
+    const stored = readLocal();
+    if (stored) state = { ...state, ...stored };
+  } catch {
+    storageIssue = true;
+  }
+}
+const workspaceAvailable = localMode || Boolean(account);
 let context = null;
 let speechVoice;
 let lastAnswer = '';
@@ -34,13 +79,107 @@ function announce(message) {
   byId('status').textContent = message;
 }
 
+async function sync() {
+  if (saving || !pending || blocked) return;
+  saving = true;
+  syncFailed = false;
+  byId('sync-retry').hidden = true;
+  announce('Salvando na sua conta…');
+  try {
+    while (pending) {
+      const current = pending;
+      const result = await accountRequest('records', 'PUT', { revision: account.revision, data: current.data });
+      account.revision = result.revision;
+      account.data = current.data;
+      if (current === pending) {
+        pending = null;
+        announce(current.message);
+      }
+    }
+  } catch (error) {
+    syncFailed = true;
+    blocked = error.status === 401 || error.status === 409;
+    announce(error.status ? error.message : 'O registro ainda não foi salvo. Verifique a conexão e tente novamente.');
+    byId('sync-retry').hidden = blocked;
+  } finally {
+    saving = false;
+  }
+}
+
 function save(message) {
+  if (account) {
+    pending = { data: structuredClone(state), message };
+    if (!blocked) sync();
+    else announce('A sincronização foi interrompida. Baixe o diário e o plano antes de sair desta página.');
+    return;
+  }
   try {
     localStorage.setItem(key, JSON.stringify(state));
     announce(message);
   } catch {
     announce('O navegador bloqueou o armazenamento. As alterações ficam disponíveis enquanto esta página estiver aberta.');
   }
+}
+
+if (account) {
+  byId('account-label').textContent = 'Conta de ' + account.name;
+  byId('account-login').hidden = true;
+  byId('account-logout').hidden = false;
+  byId('delete-account').hidden = false;
+  byId('account-storage').textContent = 'Sua lista, seu diário e seu plano são salvos na sua conta. Use dados fictícios durante os testes públicos.';
+  try {
+    byId('import-local').hidden = Boolean(account.data) || !readLocal();
+  } catch {
+    byId('import-local').hidden = true;
+  }
+  addEventListener('beforeunload', event => {
+    if (pending) event.preventDefault();
+  });
+  byId('sync-retry').addEventListener('click', sync);
+  byId('account-logout').addEventListener('click', async () => {
+    if (lockingAccount) return;
+    if (saving || pending) {
+      if (syncFailed && !blocked) sync();
+      else announce('Aguarde o salvamento. Se houver conflito, baixe seus registros antes de fechar a página.');
+      return;
+    }
+    lockingAccount = true;
+    try {
+      await accountRequest('logout', 'POST');
+      location.replace('login.html');
+    } catch {
+      announce('Não foi possível sair. Tente novamente.');
+      lockingAccount = false;
+    }
+  });
+  byId('delete-account').addEventListener('click', async () => {
+    if (lockingAccount || saving || !confirm('Excluir sua conta e todos os registros salvos nela?')) return;
+    lockingAccount = true;
+    try {
+      await accountRequest('account', 'DELETE');
+      pending = null;
+      location.replace('./');
+    } catch {
+      announce('Não foi possível excluir a conta. Tente novamente.');
+      lockingAccount = false;
+    }
+  });
+  byId('import-local').addEventListener('click', () => {
+    if (account.data || pending || !confirm('Copiar os dados deste navegador para a sua conta?')) return;
+    try {
+      const data = readLocal();
+      if (!data) return;
+      state = { ...emptyState(), ...data };
+      applySettings();
+      renderTasks();
+      renderNotes();
+      renderPlan();
+      byId('import-local').hidden = true;
+      save('Dados copiados para sua conta.');
+    } catch {
+      announce('Não foi possível ler os dados deste navegador.');
+    }
+  });
 }
 
 function dayKey(date = new Date()) {
@@ -479,6 +618,10 @@ byId('erase').addEventListener('click', () => {
   renderTasks();
   renderNotes();
   renderPlan();
+  if (account) {
+    save('Dados apagados da conta.');
+    return;
+  }
   try {
     localStorage.removeItem(key);
     announce('Dados apagados.');
@@ -526,18 +669,21 @@ if ('speechSynthesis' in window) {
 }
 
 addEventListener('hashchange', () => {
+  if (!workspaceAvailable) return;
   announce('');
   showSection(true);
   updateDate();
 });
 function updateVisibleDate() {
-  if (!document.hidden) updateDate();
+  if (workspaceAvailable && !document.hidden) updateDate();
 }
 document.addEventListener('visibilitychange', updateVisibleDate);
 setInterval(updateVisibleDate, 30000);
-showSection();
-applySettings();
-updateDate();
-renderNotes();
-renderPlan();
-if (storageIssue) announce('Os dados anteriores não puderam ser carregados neste navegador.');
+if (workspaceAvailable) {
+  showSection();
+  applySettings();
+  updateDate();
+  renderNotes();
+  renderPlan();
+  if (storageIssue) announce('Os dados anteriores não puderam ser carregados neste navegador.');
+}
