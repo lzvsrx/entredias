@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acompanhamento | EntreDias</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="followup.mjs"></script>
+<script type="module" src="public-preferences.mjs"></script>
+</head>
+<body class="public-page">
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<header class="public-header">
+  <a class="brand" href="./"><span class="mark" aria-hidden="true">✳</span> EntreDias</a>
+  <a href="app.html">Meu espaço</a>
+  <details class="public-reading">
+    <summary>Ajustar leitura</summary>
+    <label><input type="checkbox" id="public-large"> Texto maior</label>
+    <label><input type="checkbox" id="public-contrast"> Alto contraste</label>
+  </details>
+</header>
+<main id="main" class="followup-page" tabindex="-1">
+  <h1>Cadastro de acompanhamento</h1>
+  <p id="followup-status" role="status">Carregando…</p>
+  <section id="followup-login" class="panel" hidden aria-labelledby="followup-login-title">
+    <h2 id="followup-login-title">Acesse sua conta para continuar</h2>
+    <div class="entry-actions"><a class="button" href="login.html">Entrar</a><a href="cadastro.html">Criar conta</a></div>
+  </section>
+  <section id="followup-invited" class="panel" hidden aria-labelledby="followup-invited-title">
+    <h2 id="followup-invited-title">Convite de acompanhamento</h2>
+    <p>Ao aceitar, esta conta poderá editar apenas o cadastro de acompanhamento compartilhado. Entre com a sua própria conta.</p>
+    <div class="entry-actions"><button type="button" id="accept-invite" class="button">Aceitar convite</button><button type="button" id="switch-account">Trocar de conta</button><button type="button" id="discard-invite">Ignorar convite</button></div>
+  </section>
+  <div id="followup-content" hidden>
+    <p id="followup-owner"></p>
+    <p>Registre orientações da equipe na forma em que foram recebidas. Use dados fictícios durante os testes públicos.</p>
+    <form id="followup-form">
+      <section class="panel followup-fields" aria-labelledby="condition-title">
+        <h2 id="condition-title">1. Sobre a saúde</h2>
+        <label for="conditions">Condições e diagnósticos já informados</label>
+        <textarea id="conditions" maxlength="3000" rows="4" placeholder="Ex. Condição, quando foi identificada e profissional que acompanha"></textarea>
+        <label for="allergies">Alergias, reações e restrições informadas</label>
+        <textarea id="allergies" maxlength="1000" rows="3"></textarea>
+        <label for="needs">Apoios e adaptações no atendimento</label>
+        <textarea id="needs" maxlength="1600" rows="3" placeholder="Ex. Comunicação em Libras ou instruções por escrito"></textarea>
+        <label for="emergency">Contato de referência e orientação recebida para imprevistos</label>
+        <textarea id="emergency" maxlength="1200" rows="3"></textarea>
+      </section>
+      <section class="panel" aria-labelledby="team-title">
+        <h2 id="team-title">2. Equipe e responsáveis</h2>
+        <div id="team-entries" class="followup-entries"></div>
+        <button type="button" id="add-team">Adicionar responsável</button>
+      </section>
+      <section class="panel" aria-labelledby="instructions-title">
+        <h2 id="instructions-title">3. Cuidados orientados pela equipe</h2>
+        <p>Informe o que fazer, quando e quem orientou. Use um item para cada atividade.</p>
+        <div id="instruction-entries" class="followup-entries"></div>
+        <button type="button" id="add-instruction">Adicionar orientação</button>
+      </section>
+      <div class="entry-actions"><button class="button">Salvar acompanhamento</button><a href="app.html#rotina">Ir para a rotina</a></div>
+    </form>
+    <p id="followup-edited"></p>
+    <section id="share-followup" class="panel followup-fields" hidden aria-labelledby="share-title">
+      <h2 id="share-title">Convidar um profissional</h2>
+      <p>Envie o link em particular à pessoa escolhida. Ele pode ser aceito uma vez e o acesso expira em 24 horas a partir da criação. O convite dá acesso apenas a este cadastro. A conta convidada não tem sua inscrição profissional verificada pelo EntreDias.</p>
+      <p id="invite-status" role="status"></p>
+      <div class="entry-actions"><button type="button" id="make-invite">Gerar novo convite</button><button type="button" id="revoke-invite" hidden>Revogar acesso</button></div>
+      <div id="invite-result" hidden>
+        <label for="invite-link">Link privado do convite</label>
+        <input id="invite-link" readonly>
+        <button type="button" id="copy-invite">Copiar link</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<template id="team-template">
+  <fieldset class="followup-fields">
+    <legend>Responsável</legend>
+    <label>Área ou especialidade <input name="area" required maxlength="100" placeholder="Ex. Enfermagem em estomias"></label>
+    <label>Nome <input name="name" required maxlength="140"></label>
+    <label>Serviço ou contato autorizado <input name="contact" maxlength="160"></label>
+    <label>O que acompanha <textarea name="role" rows="2" maxlength="300"></textarea></label>
+    <button class="remove-row" type="button">Remover responsável</button>
+  </fieldset>
+</template>
+<template id="instruction-template">
+  <fieldset class="followup-fields">
+    <legend>Orientação</legend>
+    <label>Atividade <input name="activity" required maxlength="120"></label>
+    <label>Quando ou com que frequência <input name="when" maxlength="160"></label>
+    <label>Como fazer, conforme a orientação recebida <textarea name="details" rows="3" maxlength="2000"></textarea></label>
+    <label>Quem orientou <input name="author" required maxlength="140"></label>
+    <label>Data da orientação <input name="date" type="date"></label>
+    <button class="remove-row" type="button">Remover orientação</button>
+  </fieldset>
+</template>
+</body>
+</html>

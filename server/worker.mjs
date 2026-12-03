@@ -2,6 +2,7 @@ import {
   generateRegistrationOptions, verifyRegistrationResponse,
   generateAuthenticationOptions, verifyAuthenticationResponse,
 } from '@simplewebauthn/server';
+import { handleFollowup } from './followup.mjs';
 
 const cookieName = 'entredias_session';
 const sessionLifetime = 60 * 60 * 24 * 7;
@@ -180,6 +181,11 @@ async function api(request, env, url) {
     return auth[2] === 'begin'
       ? begin(request, db, url, auth[1])
       : verify(request, db, url, auth[1]);
+  }
+  if (pathname === '/api/followup' || pathname.startsWith('/api/followup/')) {
+    const active = await session(request, db);
+    if (!active) throw new RequestError(401, 'Entre com sua conta para abrir o acompanhamento.');
+    return handleFollowup(request, db, pathname, active, { body, hash, json, RequestError });
   }
   if (pathname === '/api/session' && method === 'GET') {
     const active = await session(request, db);

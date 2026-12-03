@@ -122,6 +122,7 @@ if (account) {
   byId('account-label').textContent = 'Conta de ' + account.name;
   byId('account-login').hidden = true;
   byId('account-logout').hidden = false;
+  byId('followup-nav').hidden = false;
   byId('delete-account').hidden = false;
   byId('account-storage').textContent = 'Sua lista, seu diário e seu plano são salvos na sua conta. Use dados fictícios durante os testes públicos.';
   try {
@@ -275,6 +276,7 @@ function showSection(moveFocus = false) {
   const active = Object.hasOwn(sections, hash) ? hash : 'inicio';
   for (const name of Object.keys(sections)) byId(name).hidden = name !== active;
   if (active === 'biblioteca' && !libraryIndex) searchLibrary();
+  if (active === 'rotina' && account) showCareInstructions();
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -298,6 +300,28 @@ function editButton(label, edit) {
   button.setAttribute('aria-label', label);
   button.addEventListener('click', edit);
   return button;
+}
+
+async function showCareInstructions() {
+  byId('prescribed-section').hidden = false;
+  const message = byId('prescribed-status');
+  const list = byId('prescribed-items');
+  message.textContent = 'Carregando orientações…';
+  try {
+    const { profile } = await accountRequest('followup');
+    const rows = (profile?.instructions ?? []).map(item => {
+      const row = element('li', '');
+      const parts = [item.when && 'Quando: ' + item.when, item.details,
+        'Quem orientou: ' + item.author, item.date && 'Data: ' + formatDay(item.date)];
+      row.append(element('h3', item.activity), element('p', parts.filter(Boolean).join('\n')));
+      return row;
+    });
+    list.replaceChildren(...rows);
+    message.textContent = rows.length ? '' : 'Nenhuma orientação registrada no acompanhamento.';
+  } catch {
+    list.replaceChildren();
+    message.textContent = 'Não foi possível consultar as orientações agora.';
+  }
 }
 
 function renderTasks() {

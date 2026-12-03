@@ -56,3 +56,9 @@ A rotina permite escolher dias da semana e editar o cuidado. O diário permite r
 A entrada usa WebAuthn com verificação no aparelho. O servidor guarda a chave pública e mantém uma sessão em cookie HTTP-only. O PIN e a biometria ficam com o dispositivo. Para entrar em outro aparelho, use uma chave já sincronizada pelo seu provedor ou um dispositivo que tenha acesso à mesma chave. Esta versão não oferece recuperação por e-mail.
 
 Ao entrar em uma conta vazia, a tela de acessibilidade permite copiar explicitamente registros do modo local do mesmo endereço. O navegador mantém os dados de cada domínio separados. Em **Acessibilidade**, a pessoa pode apagar os registros ou excluir sua conta. O banco usa recuperação para incidentes de operação. [Política de recuperação do D1](https://developers.cloudflare.com/d1/reference/time-travel/)
+
+## Cadastro de acompanhamento
+
+Após criar a conta, abra o cadastro para registrar condições informadas, alergias, necessidades de apoio, responsáveis por área e orientações da equipe com autoria e data. Os cuidados registrados aparecem em **Minha rotina**, preservando o texto e a frequência informados.
+
+O titular pode gerar um link privado de uso único para uma conta convidada, com acesso por até 24 horas desde a criação e opção de revogar antes. A permissão permite consultar e editar somente o cadastro de acompanhamento compartilhado. A conta convidada não tem acesso ao diário, ao plano, às preferências ou aos demais registros. O EntreDias registra o nome da conta que salvou a última versão. O aplicativo não verifica inscrição profissional nem cria prescrições. Use dados fictícios no teste público.

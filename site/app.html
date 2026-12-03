@@ -20,6 +20,7 @@
     <a href="#rotina"><span aria-hidden="true">☑</span> Minha rotina</a>
     <a href="#diario"><span aria-hidden="true">▤</span> Diário de saúde</a>
     <a href="#consulta"><span aria-hidden="true">◇</span> Meu plano de cuidado</a>
+    <a id="followup-nav" href="acompanhamento.html" hidden><span aria-hidden="true">✚</span> Acompanhamento</a>
     <a href="#biblioteca"><span aria-hidden="true">▥</span> Biblioteca de saúde</a>
     <a href="#acessibilidade"><span aria-hidden="true">◉</span> Acessibilidade</a>
   </nav>
@@ -93,6 +94,12 @@
       </fieldset>
       <div class="prompts"><button class="button" id="routine-submit">Adicionar cuidado</button><button type="button" id="routine-cancel" hidden>Cancelar edição</button></div>
     </form>
+    <section id="prescribed-section" hidden aria-labelledby="prescribed-title">
+      <h2 id="prescribed-title">Orientações registradas da equipe</h2>
+      <p id="prescribed-status" role="status"></p>
+      <ul class="entries" id="prescribed-items"></ul>
+      <a href="acompanhamento.html">Abrir cadastro de acompanhamento</a>
+    </section>
     <h2>Lista de hoje</h2><ul class="entries" id="tasks"></ul>
     <details><summary>Cuidados dos outros dias</summary><ul class="entries" id="other-tasks"></ul></details>
   </section>
