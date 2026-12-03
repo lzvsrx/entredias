@@ -15,7 +15,7 @@ O projeto pertence a **Luiz Otavio Valenzi Sousa**.
 | Apresentação, cadastro e entrada | Conhecer o projeto, criar uma conta com chave de acesso ou experimentar o espaço no modo local. |
 | Visão geral | Ver o progresso dos cuidados de hoje e abrir a rotina, o diário ou o plano. |
 | Cadastro de acompanhamento | Registrar condições e diagnósticos informados, alergias, restrições, necessidades de apoio, responsáveis por área e orientações recebidas da equipe. |
-| Rotina semanal | Adicionar e editar cuidados, escolher dias e horários opcionais, marcar o que foi feito e consultar as orientações registradas pela equipe. A conclusão vale para a data local. Os horários aparecem na tela e não disparam notificações. |
+| Rotina semanal | Adicionar e editar cuidados, escolher dias e horários opcionais, marcar o que foi feito e consultar as orientações registradas pela equipe. É possível ativar lembretes que aparecem com o site aberto a partir do horário escolhido. A conclusão vale para a data local. |
 | Diário de saúde | Registrar o que aconteceu, em que data, como você se sentiu e como isso afetou seu dia. Permite editar, excluir e baixar os registros em texto. |
 | Plano de cuidado | Reunir objetivos, contatos, orientações, perguntas para consulta, preferências de apoio e próximos passos. Oferece perguntas por tema, prévia e download do plano salvo. |
 | Resumo para consulta | Escolher o plano, os cuidados semanais e as anotações de um período. Conferir a prévia e baixar em texto, imprimir ou salvar como PDF pelo navegador. |
@@ -46,7 +46,7 @@ A biblioteca tem cobertura parcial. Os materiais são educativos. A equipe de sa
 
 - **Com conta**, rotina, diário, plano e preferências são sincronizados no banco privado Cloudflare D1. O cadastro de acompanhamento tem controle de acesso próprio.
 - **Sem conta**, o espaço usa o armazenamento do navegador. Os dados ficam associados ao endereço e ao perfil do navegador. Em uma conta vazia, a pessoa pode copiar explicitamente seus registros locais do mesmo endereço.
-- **Entrada por chave de acesso** usa WebAuthn e verificação pelo aparelho. O servidor guarda a chave pública e mantém a sessão em cookie HTTP-only. O PIN ou a biometria permanece no dispositivo. Para entrar em outro aparelho, é necessário ter acesso à mesma chave. Ainda não há recuperação por e-mail.
+- **Entrada por chave de acesso** usa WebAuthn e verificação pelo aparelho. O servidor guarda a chave pública e mantém a sessão em cookie HTTP-only. O PIN ou a biometria permanece no dispositivo. Após entrar, use **Acessibilidade → Chaves de acesso da conta** para cadastrar uma chave de reserva. Para adicionar uma chave, confirme uma que já está cadastrada. Para remover uma chave, confirme com outra que vai permanecer na conta. A remoção encerra as outras sessões. Ainda não há recuperação por e-mail.
 - **Exclusão e exportação** estão disponíveis na interface. A pessoa pode apagar a rotina, o diário e o plano, ou excluir sua conta em **Acessibilidade**. O diário e o plano podem ser exportados em texto para consulta. A conversa com o assistente dura somente enquanto a página estiver aberta.
 
 O site público é uma versão de testes. Use dados fictícios e mantenha informações pessoais e de saúde fora de prints e relatos públicos. [Recuperação operacional do D1](https://developers.cloudflare.com/d1/reference/time-travel/)

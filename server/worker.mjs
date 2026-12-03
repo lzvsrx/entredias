@@ -3,6 +3,7 @@ import {
   generateAuthenticationOptions, verifyAuthenticationResponse,
 } from '@simplewebauthn/server';
 import { handleFollowup } from './followup.mjs';
+import { passkeySettings } from './passkeys.mjs';
 
 const cookieName = 'entredias_session';
 const sessionLifetime = 60 * 60 * 24 * 7;
@@ -132,14 +133,20 @@ async function verify(request, db, url, purpose) {
     await db.batch([
       db.prepare('INSERT INTO accounts (id, display_name) VALUES (?, ?)')
         .bind(challenge.account_id, challenge.display_name),
-      db.prepare('INSERT INTO passkeys VALUES (?, ?, ?, ?)')
+      db.prepare('INSERT INTO passkeys (id, account_id, public_key, counter) VALUES (?, ?, ?, ?)')
         .bind(key.id, challenge.account_id, key.publicKey.toBase64(), key.counter),
     ]);
     return openSession(db, { id: challenge.account_id, display_name: challenge.display_name }, url);
   }
+  const key = await verifyAssertion(db, expected);
+  return openSession(db, { id: key.account_id, display_name: key.display_name }, url);
+}
+
+async function verifyAssertion(db, expected, accountId = null) {
   const key = await db.prepare(`
-    SELECT p.*, a.display_name FROM passkeys p JOIN accounts a ON a.id = p.account_id WHERE p.id = ?
-  `).bind(credential.id).first();
+    SELECT p.*, a.display_name FROM passkeys p JOIN accounts a ON a.id = p.account_id
+    WHERE p.id = ? AND (? IS NULL OR p.account_id = ?)
+  `).bind(expected.response.id, accountId, accountId).first();
   if (!key) throw new RequestError(401, 'Não encontramos essa chave. Use o aparelho ou a conta que guardou sua chave.');
   const result = await verifyAuthenticationResponse({
     ...expected,
@@ -148,8 +155,8 @@ async function verify(request, db, url, purpose) {
   if (!result?.verified) throw new RequestError(401, 'A chave de acesso não pôde ser confirmada.');
   const updated = await db.prepare('UPDATE passkeys SET counter = ? WHERE id = ? AND counter = ?')
     .bind(result.authenticationInfo.newCounter, key.id, key.counter).run();
-  if (!updated.meta.changes) throw new RequestError(409, 'Outra entrada foi concluída. Tente novamente.');
-  return openSession(db, { id: key.account_id, display_name: key.display_name }, url);
+  if (!updated.meta.changes) throw new RequestError(409, 'Outra confirmação foi concluída. Tente novamente.');
+  return key;
 }
 
 function validState(data) {
@@ -160,6 +167,8 @@ function validState(data) {
     && Object.values(data.plan).every(value => text(value, 2400))
     && data.tasks.every(task => object(task) && text(task.name, 120) && text(task.hour, 5)
       && (task.completedOn == null || text(task.completedOn, 16))
+      && (task.reminder === undefined || (typeof task.reminder === 'boolean'
+        && (!task.reminder || /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(task.hour))))
       && (task.days === undefined || (Array.isArray(task.days) && task.days.length <= 7
         && task.days.every(day => Number.isInteger(day) && day >= 0 && day <= 6))))
     && data.notes.every(note => object(note) && text(note.text, 2000) && text(note.condition, 120)
@@ -175,9 +184,17 @@ async function api(request, env, url) {
     throw new RequestError(403, 'Abra o EntreDias no endereço oficial.');
   }
   const auth = pathname.match(/^\/api\/(register|login)\/(begin|verify)$/);
-  if (auth && method === 'POST') {
+  const keys = /^\/api\/keys(?:\/(?:confirm|authorize|finish))?$/.test(pathname);
+  if ((auth || keys) && method === 'POST') {
     const limit = await env.AUTH_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') || 'local' });
     if (!limit.success) throw new RequestError(429, 'Muitas tentativas. Espere um minuto e tente de novo.');
+  }
+  if (keys) {
+    const account = await session(request, db);
+    if (!account) throw new RequestError(401, 'Entre com sua conta para gerenciar chaves.');
+    return passkeySettings(request, db, url, account, { body, json, RequestError, verifyAssertion });
+  }
+  if (auth && method === 'POST') {
     return auth[2] === 'begin'
       ? begin(request, db, url, auth[1])
       : verify(request, db, url, auth[1]);

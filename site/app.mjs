@@ -126,6 +126,14 @@ if (account) {
   byId('account-logout').hidden = false;
   byId('followup-nav').hidden = false;
   byId('delete-account').hidden = false;
+  const keySettings = byId('key-settings');
+  keySettings.hidden = false;
+  keySettings.addEventListener('toggle', () => {
+    if (!keySettings.open) return;
+    import('./passkey-settings.mjs').then(({ loadKeys }) => loadKeys(accountRequest)).catch(() => {
+      byId('key-status').textContent = 'Não foi possível abrir as chaves. Feche e abra esta seção para tentar de novo.';
+    });
+  });
   byId('account-storage').textContent = 'Sua lista, seu diário e seu plano são salvos na sua conta. Use dados fictícios durante os testes públicos.';
   try {
     byId('import-local').hidden = Boolean(account.data) || !readLocal();
@@ -493,7 +501,7 @@ function renderTasks() {
       label.append(done);
     }
     const days = !task.days || task.days.length === 7 ? 'Todos os dias' : task.days.map(day => weekdayNames[day]).join(', ');
-    label.append(document.createTextNode([task.name, task.hour, shownToday ? '' : days].filter(Boolean).join(' · ')));
+    label.append(document.createTextNode([task.name, task.hour, task.reminder ? 'Lembrete' : '', shownToday ? '' : days].filter(Boolean).join(' · ')));
     const actions = element('div', '');
     actions.className = 'entry-actions';
     actions.append(editButton('Editar ' + task.name, () => startTaskEdit(task)), removeButton('Excluir ' + task.name, () => {
@@ -511,8 +519,27 @@ function renderTasks() {
   renderOverview();
 }
 
+let visibleReminders = '';
+
+function renderReminders() {
+  const now = new Date();
+  const time = [now.getHours(), now.getMinutes()].map(value => String(value).padStart(2, '0')).join(':');
+  const due = tasksForToday().filter(task => task.reminder && task.hour && task.hour <= time
+    && task.completedOn !== currentDay).sort((a, b) => a.hour.localeCompare(b.hour));
+  const labels = due.map(task => task.hour + ' · ' + task.name);
+  const signature = JSON.stringify(labels);
+  if (signature === visibleReminders) return;
+  visibleReminders = signature;
+  byId('routine-alert').hidden = !labels.length;
+  byId('routine-alert-status').textContent = labels.length === 1
+    ? 'Um cuidado chegou ao horário previsto.'
+    : labels.length ? labels.length + ' cuidados chegaram ao horário previsto.' : '';
+  byId('routine-alert-items').replaceChildren(...labels.map(label => element('li', label)));
+}
+
 function renderOverview() {
   const today = tasksForToday();
+  renderReminders();
   const done = today.filter(task => task.completedOn === currentDay).length;
   const progress = byId('today-progress');
   progress.hidden = today.length === 0;
@@ -639,6 +666,7 @@ function startTaskEdit(task) {
   editingTask = task;
   byId('task').value = task.name;
   byId('hour').value = task.hour;
+  byId('task-reminder').checked = Boolean(task.reminder);
   for (const day of dayInputs) day.checked = !task.days || task.days.includes(Number(day.value));
   byId('routine-submit').textContent = 'Salvar cuidado';
   byId('routine-cancel').hidden = false;
@@ -656,7 +684,14 @@ byId('routine-form').addEventListener('submit', event => {
   const days = dayInputs.filter(day => day.checked).map(day => Number(day.value));
   if (!name) { announce('Digite o nome do cuidado.'); return; }
   if (!days.length) { announce('Escolha pelo menos um dia da semana.'); dayInputs[0].focus(); return; }
-  const fields = { name, hour: byId('hour').value, days };
+  const hour = byId('hour').value;
+  const reminder = byId('task-reminder').checked;
+  if (reminder && !hour) {
+    announce('Escolha um horário para ativar o lembrete.');
+    byId('hour').focus();
+    return;
+  }
+  const fields = { name, hour, days, reminder };
   if (editingTask) Object.assign(editingTask, fields);
   else state.tasks.push({ ...fields, completedOn: null });
   save(editingTask ? 'Cuidado atualizado.' : 'Cuidado adicionado.');
@@ -941,7 +976,10 @@ addEventListener('hashchange', () => {
   updateDate();
 });
 function updateVisibleDate() {
-  if (workspaceAvailable && !document.hidden) updateDate();
+  if (workspaceAvailable && !document.hidden) {
+    updateDate();
+    renderReminders();
+  }
 }
 document.addEventListener('visibilitychange', updateVisibleDate);
 setInterval(updateVisibleDate, 30000);

@@ -37,6 +37,12 @@
     </div>
   </header>
   <div id="status" role="status"></div>
+  <aside class="panel routine-alert" id="routine-alert" hidden aria-labelledby="routine-alert-title">
+    <h2 id="routine-alert-title">Lembretes de hoje</h2>
+    <p id="routine-alert-status" role="status"></p>
+    <ul id="routine-alert-items"></ul>
+    <a href="#rotina">Abrir minha rotina</a>
+  </aside>
   <div class="account-strip" aria-label="Conta">
     <span id="account-label">Modo local</span>
     <a id="account-login" href="login.html">Entrar</a>
@@ -91,6 +97,8 @@
     <form id="routine-form" class="panel">
       <label for="task">O que você precisa fazer?</label><input id="task" required maxlength="120" placeholder="Ex. Conferir meus materiais">
       <label for="hour">Horário (opcional)</label><input id="hour" type="time">
+      <label class="row"><input type="checkbox" id="task-reminder" aria-describedby="reminder-help"> Mostrar lembrete no site</label>
+      <p id="reminder-help">Com a página aberta, o lembrete aparece a partir do horário escolhido e sai da lista ao concluir o cuidado.</p>
       <fieldset id="task-days"><legend>Dias da semana</legend>
         <label><input type="checkbox" value="1" checked> Seg</label>
         <label><input type="checkbox" value="2" checked> Ter</label>
@@ -262,6 +270,17 @@
       <p id="voice-availability">O botão de áudio aparece quando há uma voz local em português neste aparelho.</p>
       <p>Você pode anotar que prefere Libras, comunicação por escrito ou outro apoio em <a href="#consulta">Meu plano de cuidado</a>.</p>
     </div>
+    <details id="key-settings" class="panel guidance key-settings" hidden>
+      <summary>Chaves de acesso da conta</summary>
+      <p>Cadastre uma chave em outro aparelho ou em uma chave de segurança para ter uma alternativa. Use uma chave já cadastrada para confirmar a inclusão.</p>
+      <form id="key-form">
+        <label for="key-label">Nome da chave de reserva</label>
+        <input id="key-label" required maxlength="64" placeholder="Ex. Chave de segurança">
+        <button class="button" disabled>Adicionar chave de reserva</button>
+      </form>
+      <p id="key-status" role="status"></p>
+      <ul id="key-list" class="entries"></ul>
+    </details>
     <h2>Privacidade</h2>
     <div class="panel">
       <p id="account-storage">No modo local, sua lista, seu plano e seu diário ficam neste navegador. Quem usa o mesmo perfil do navegador pode abrir os registros.</p>
