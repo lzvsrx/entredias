@@ -212,3 +212,19 @@ summary { cursor: pointer; padding-block: .65rem; }
 .treatment-options { padding-inline-start: 1.25rem; }
 .treatment-options > li { border: 0; padding: .35rem 0; }
 .treatment-options h4 { margin: 0 0 .25rem; }
+
+.presentation-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem; }
+.presentation-actions > a { padding-block: .55rem; }
+.guide-nav { margin-block: .4rem 1rem; }
+.guide-nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0; }
+.guide-nav a { border: 1px solid var(--line); background: var(--surface); min-height: 2.75rem; }
+.guide-nav a:hover { background: var(--soft); }
+.guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.entry-choices ol, .user-guide ol { padding-inline-start: 1.4rem; line-height: 1.55; }
+.entry-choices li + li, .user-guide li + li { margin-top: .5rem; }
+.user-guide { scroll-margin-top: 1rem; overflow-wrap: anywhere; }
+.user-guide:target { border-color: var(--accent); box-shadow: inset .2rem 0 var(--accent); }
+.user-guide > a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+@media (max-width: 54rem) {
+  .entry-choices, .guide-grid { grid-template-columns: 1fr; }
+}

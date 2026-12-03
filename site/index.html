@@ -4,27 +4,30 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="EntreDias. Organize seus cuidados, prepare consultas e consulte fontes de saúde em um espaço acessível.">
+<meta name="description" content="Conheça o EntreDias e aprenda a usar o acompanhamento, a rotina semanal, o diário, o plano de cuidado, o assistente e a biblioteca de saúde.">
 <title>EntreDias | Cuidado no seu ritmo</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="public-preferences.mjs"></script>
 </head>
-<body class="public-page">
+<body class="public-page presentation">
 <a class="skip" href="#main">Pular para o conteúdo</a>
 <header class="public-header">
   <a class="brand" href="./"><span class="mark" aria-hidden="true">✳</span> EntreDias</a>
-  <a href="login.html">Entrar</a>
-  <details class="public-reading">
-    <summary>Ajustar leitura</summary>
-    <label><input type="checkbox" id="public-large"> Texto maior</label>
-    <label><input type="checkbox" id="public-contrast"> Alto contraste</label>
-  </details>
+  <div class="presentation-actions">
+    <a href="#guia">Guia de uso</a>
+    <details class="public-reading">
+      <summary>Ajustar leitura</summary>
+      <label><input type="checkbox" id="public-large"> Texto maior</label>
+      <label><input type="checkbox" id="public-contrast"> Alto contraste</label>
+    </details>
+    <a class="button" href="login.html">Entrar</a>
+  </div>
 </header>
 <main id="main" tabindex="-1">
-  <section class="hero">
+  <section class="hero" aria-labelledby="hero-title">
     <div class="hero-text">
-      <h1>Cuidado no<br> seu <em>ritmo.</em></h1>
-      <p>Um espaço para organizar sua rotina, guardar informações importantes e preparar o próximo atendimento.</p>
+      <h1 id="hero-title">Cuidado no<br> seu <em>ritmo.</em></h1>
+      <p>Organize cuidados, registre como você está e prepare suas consultas. O EntreDias reúne recursos para pessoas com deficiência, doenças raras, ileostomia e outras condições de saúde.</p>
       <div class="public-actions">
         <a class="button" href="cadastro.html">Criar minha conta</a>
         <a href="app.html?local=1">Experimentar sem conta</a>
@@ -32,17 +35,171 @@
     </div>
     <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i><i></i><span>✦</span></div>
   </section>
-  <section aria-labelledby="resources">
-    <h2 id="resources">O que você pode fazer</h2>
-    <div class="cards">
-      <article class="card"><span class="tile" aria-hidden="true">☑</span><h3>Organize os cuidados</h3><p>Crie uma rotina semanal e marque o que já fez.</p></article>
-      <article class="card"><span class="tile purple" aria-hidden="true">▤</span><h3>Prepare o atendimento</h3><p>Registre mudanças no diário e reúna perguntas no plano de cuidado.</p></article>
-      <article class="card"><span class="tile peach" aria-hidden="true">✧</span><h3>Encontre orientações</h3><p>Converse com o assistente de rotina ou consulte fontes de saúde na biblioteca.</p></article>
+
+  <section aria-labelledby="comece">
+    <h2 id="comece">Comece por aqui</h2>
+    <div class="cards entry-choices">
+      <article class="card">
+        <span class="tile" aria-hidden="true">◇</span>
+        <h3>Crie sua conta</h3>
+        <ol>
+          <li>Abra <a href="cadastro.html">Criar minha conta</a> e digite como quer ser chamado.</li>
+          <li>Confirme a chave de acesso com o PIN, a biometria ou a chave de segurança que você já usa no aparelho.</li>
+          <li>Preencha o cadastro de acompanhamento ou abra <strong>Meu espaço</strong> para começar pela rotina.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <span class="tile purple" aria-hidden="true">⌂</span>
+        <h3>Entre na sua conta</h3>
+        <ol>
+          <li>Abra <a href="login.html">Entrar</a> e selecione <strong>Entrar com chave de acesso</strong>.</li>
+          <li>Use a chave que você salvou no cadastro. Em outro aparelho, use um que tenha acesso à mesma chave.</li>
+          <li>Na visão geral, confira os cuidados de hoje e escolha uma área no menu.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <span class="tile peach" aria-hidden="true">✧</span>
+        <h3>Experimente sem conta</h3>
+        <ol>
+          <li>Abra <a href="app.html?local=1">Experimentar sem conta</a>.</li>
+          <li>Teste a rotina, o diário, o plano, o assistente e a biblioteca.</li>
+          <li>Usando o mesmo navegador e endereço, volte para consultar os registros locais.</li>
+        </ol>
+      </article>
     </div>
   </section>
-  <section class="panel overview" aria-labelledby="access">
-    <div><h2 id="access">Ajuste a leitura do seu jeito</h2><p>Use texto maior, alto contraste, tela simples ou áudio com uma voz local do seu aparelho.</p></div>
-    <a href="app.html?local=1#acessibilidade">Ver opções de acessibilidade</a>
+
+  <section aria-labelledby="guia">
+    <h2 id="guia">Guia de uso por área</h2>
+    <nav class="guide-nav" aria-label="Áreas do guia de uso">
+      <ul>
+        <li><a href="#acompanhamento">Acompanhamento</a></li>
+        <li><a href="#equipe">Convite à equipe</a></li>
+        <li><a href="#rotina">Minha rotina</a></li>
+        <li><a href="#diario">Diário de saúde</a></li>
+        <li><a href="#plano">Plano de cuidado</a></li>
+        <li><a href="#assistente">Assistente</a></li>
+        <li><a href="#biblioteca">Biblioteca de saúde</a></li>
+        <li><a href="#tratamentos">Medicamentos e tratamentos</a></li>
+        <li><a href="#acessibilidade">Acessibilidade</a></li>
+        <li><a href="#privacidade">Privacidade e dados</a></li>
+      </ul>
+    </nav>
+
+    <div class="guide-grid">
+      <article class="panel user-guide" id="acompanhamento">
+        <h3>Acompanhamento</h3>
+        <p>Reúna suas informações de saúde e o que foi combinado com a equipe.</p>
+        <ol>
+          <li>Com a conta aberta, escolha <strong>Acompanhamento</strong>.</li>
+          <li>Registre as condições já informadas, alergias, necessidades de apoio e o contato indicado para imprevistos.</li>
+          <li>Em <strong>Adicionar responsável</strong>, informe a área, o nome, o contato que você pode guardar e o que o profissional acompanha.</li>
+          <li>Em <strong>Adicionar orientação</strong>, anote a atividade, quando e como fazer, quem orientou e a data.</li>
+          <li>Selecione <strong>Salvar acompanhamento</strong>. Consulte as orientações em <strong>Minha rotina</strong>.</li>
+        </ol>
+        <a href="acompanhamento.html">Abrir acompanhamento</a>
+      </article>
+
+      <article class="panel user-guide" id="equipe">
+        <h3>Convite à equipe</h3>
+        <p>Permita que uma pessoa da equipe consulte e preencha seu cadastro de acompanhamento.</p>
+        <ol>
+          <li>Em <strong>Acompanhamento</strong>, vá até <strong>Convidar um profissional</strong> e selecione <strong>Gerar novo convite</strong>.</li>
+          <li>Copie e envie o link em particular. A pessoa abre o link, entra com a própria conta e seleciona <strong>Aceitar convite</strong>.</li>
+          <li>Confira as orientações que ela salvou. Use <strong>Revogar acesso</strong> quando quiser encerrar o compartilhamento.</li>
+        </ol>
+        <p>O link é de uso único. O acesso vale por 24 horas desde a criação do convite e cobre somente o acompanhamento. A inscrição profissional da conta convidada não é verificada pelo site.</p>
+      </article>
+
+      <article class="panel user-guide" id="rotina">
+        <h3>Minha rotina</h3>
+        <p>Planeje os dias de cada cuidado e marque o que já fez.</p>
+        <ol>
+          <li>Digite o nome do cuidado, escolha os dias da semana e, se quiser, informe um horário.</li>
+          <li>Selecione <strong>Adicionar cuidado</strong>. Use <strong>Lista de hoje</strong> para marcar o que concluiu e <strong>Cuidados dos outros dias</strong> para consultar a semana.</li>
+          <li>Use <strong>Editar</strong> quando houver mudança. Na conta, confira também as orientações registradas pela equipe.</li>
+        </ol>
+        <p>Os horários são informativos.</p>
+        <a href="app.html?local=1#rotina">Experimentar a rotina</a>
+      </article>
+
+      <article class="panel user-guide" id="diario">
+        <h3>Diário de saúde</h3>
+        <p>Anote o que aconteceu para lembrar como estava entre atendimentos.</p>
+        <ol>
+          <li>Abra <strong>Diário de saúde</strong>. Informe o assunto e a data, se quiser.</li>
+          <li>Selecione como se sentiu ou descreva o que aconteceu e como isso afetou seu dia.</li>
+          <li>Selecione <strong>Salvar anotação</strong>. Em <strong>Meus registros</strong>, você pode editar, excluir ou baixar as anotações em texto.</li>
+        </ol>
+        <a href="app.html?local=1#diario">Experimentar o diário</a>
+      </article>
+
+      <article class="panel user-guide" id="plano">
+        <h3>Meu plano de cuidado</h3>
+        <p>Prepare as próximas consultas e deixe claro o que é importante para você.</p>
+        <ol>
+          <li>Escolha um tema e abra <strong>Ver perguntas para montar meu plano</strong> se precisar de ajuda para começar.</li>
+          <li>Preencha o objetivo, os contatos, as orientações recebidas e as perguntas. Você também pode informar como prefere receber apoio, o próximo passo e quando rever o plano.</li>
+          <li>Use <strong>Ver resumo</strong> para conferir, selecione <strong>Salvar plano</strong> e, se precisar, baixe o plano salvo.</li>
+        </ol>
+        <a href="app.html?local=1#consulta">Experimentar o plano de cuidado</a>
+      </article>
+
+      <article class="panel user-guide" id="assistente">
+        <h3>Assistente</h3>
+        <p>Encontre ajuda para organizar uma tarefa, preparar uma consulta ou localizar uma fonte.</p>
+        <ol>
+          <li>Escolha um dos botões de assunto ou escreva uma pergunta. Por exemplo, <q>Como posso preparar minha consulta?</q>.</li>
+          <li>Leia a resposta e abra o atalho indicado, quando disponível.</li>
+          <li>Se o aparelho oferecer uma voz local em português, selecione <strong>Ler última resposta em voz alta</strong>.</li>
+        </ol>
+        <p>O assistente usa regras próprias. A conversa fica disponível enquanto a página está aberta. Para decisões de tratamento, consulte sua equipe de saúde.</p>
+        <a href="app.html?local=1#assistente">Experimentar o assistente</a>
+      </article>
+
+      <article class="panel user-guide" id="biblioteca">
+        <h3>Biblioteca de saúde</h3>
+        <p>Consulte fichas em português, protocolos do SUS, especialidades e fontes de outros países.</p>
+        <ol>
+          <li>Digite uma condição ou especialidade. Escolha o tipo de resultado e selecione <strong>Buscar</strong>.</li>
+          <li>Em <strong>Fichas por condição</strong>, abra o título para ver quem pode acompanhar, opções de cuidado e uma pergunta para levar à consulta.</li>
+          <li>Selecione <strong>MedlinePlus internacional</strong> para consultar 1.017 temas com artigos em inglês e espanhol. Confira o idioma antes de abrir o link.</li>
+        </ol>
+        <a href="app.html?local=1#biblioteca">Pesquisar na biblioteca</a>
+      </article>
+
+      <article class="panel user-guide" id="tratamentos">
+        <h3>Medicamentos e tratamentos</h3>
+        <p>Confira exemplos descritos em fontes clínicas e prepare suas perguntas.</p>
+        <ol>
+          <li>Na biblioteca, escolha <strong>Medicamentos e tratamentos detalhados</strong>. Busque pelo nome da condição ou por um medicamento citado nas fichas.</li>
+          <li>Abra a ficha para ver a finalidade das opções, como a equipe acompanha e de onde vem a informação.</li>
+          <li>Use o <strong>Bulário Eletrônico da Anvisa</strong> para consultar a bula. Registre apenas o esquema que sua equipe orientou para você em <strong>Acompanhamento</strong>.</li>
+        </ol>
+        <a href="app.html?local=1#biblioteca-tratamentos">Abrir fichas de tratamento</a>
+      </article>
+
+      <article class="panel user-guide" id="acessibilidade">
+        <h3>Acessibilidade</h3>
+        <p>Ajuste a leitura para usar o site com mais conforto.</p>
+        <ol>
+          <li>Na apresentação, abra <strong>Ajustar leitura</strong> para ativar texto maior ou alto contraste.</li>
+          <li>No espaço de cuidado, abra <strong>Acessibilidade</strong> para ajustar também o espaçamento e escolher tela simples com respostas mais curtas.</li>
+          <li>Use Tab para navegar pelo teclado. Se houver voz local em português, selecione <strong>Ouvir esta página</strong> ou <strong>Parar áudio</strong> conforme precisar.</li>
+        </ol>
+        <a href="app.html?local=1#acessibilidade">Experimentar os ajustes</a>
+      </article>
+
+      <article class="panel user-guide" id="privacidade">
+        <h3>Privacidade e dados</h3>
+        <p>Escolha onde guardar seus registros. No teste público, use informações fictícias.</p>
+        <ol>
+          <li>Com conta, os registros do espaço ficam disponíveis ao entrar em um aparelho com acesso à sua chave. Sem conta, ficam no navegador em que foram registrados.</li>
+          <li>Se você usou o modo local e sua conta estiver vazia, procure em <strong>Acessibilidade</strong> a opção de copiar os registros deste navegador para a conta.</li>
+          <li>Em <strong>Acessibilidade</strong>, use <strong>Apagar meus registros</strong> ou, se quiser remover a conta e o acompanhamento, <strong>Excluir minha conta</strong>.</li>
+        </ol>
+      </article>
+    </div>
   </section>
   <footer>EntreDias · Apoio à rotina de cuidado</footer>
 </main>
