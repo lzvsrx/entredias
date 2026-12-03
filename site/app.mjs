@@ -21,7 +21,6 @@ let account = null;
 let pending = null;
 let saving = false;
 let blocked = false;
-let syncFailed = false;
 let lockingAccount = false;
 const localMode = new URLSearchParams(location.search).has('local');
 
@@ -82,7 +81,6 @@ function announce(message) {
 async function sync() {
   if (saving || !pending || blocked) return;
   saving = true;
-  syncFailed = false;
   byId('sync-retry').hidden = true;
   announce('Salvando na sua conta…');
   try {
@@ -97,7 +95,6 @@ async function sync() {
       }
     }
   } catch (error) {
-    syncFailed = true;
     blocked = error.status === 401 || error.status === 409;
     announce(error.status ? error.message : 'O registro ainda não foi salvo. Verifique a conexão e tente novamente.');
     byId('sync-retry').hidden = blocked;
@@ -138,14 +135,15 @@ if (account) {
   byId('sync-retry').addEventListener('click', sync);
   byId('account-logout').addEventListener('click', async () => {
     if (lockingAccount) return;
-    if (saving || pending) {
-      if (syncFailed && !blocked) sync();
-      else announce('Aguarde o salvamento. Se houver conflito, baixe seus registros antes de fechar a página.');
+    if (saving) {
+      announce('Aguarde o salvamento antes de sair.');
       return;
     }
+    if (pending && !confirm('Há alterações pendentes. Quer sair sem salvá-las?')) return;
     lockingAccount = true;
     try {
       await accountRequest('logout', 'POST');
+      pending = null;
       location.replace('login.html');
     } catch {
       announce('Não foi possível sair. Tente novamente.');
