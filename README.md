@@ -2,6 +2,8 @@
 
 O **EntreDias** é uma aplicação web em português para organizar o dia a dia de pessoas com deficiência, doenças raras, ileostomia e outras condições de saúde. A pessoa pode registrar o que combinou com sua equipe, acompanhar a rotina, preparar consultas e pesquisar fontes de saúde.
 
+O projeto pertence a **Luiz Otavio Valenzi Sousa**.
+
 **[Abrir o EntreDias](https://entredias.projetodaia.workers.dev/)** · [Experimentar sem conta](https://entredias.projetodaia.workers.dev/app?local=1) · [Relatar um problema](https://github.com/lzvsrx/entredias/issues/new)
 
 ## O que o EntreDias oferece
