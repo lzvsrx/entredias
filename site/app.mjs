@@ -1,0 +1,355 @@
+import { respond } from './assistant.mjs';
+import { entries } from './library-data.mjs';
+
+const byId = id => document.getElementById(id);
+const key = 'entredias-v1';
+const planFields = ['care-team', 'care-instructions', 'care-questions', 'care-access'];
+const emptyState = () => ({ tasks: [], notes: [], plan: {}, large: false, contrast: false });
+const sections = {
+  inicio: 'Visão geral', assistente: 'Assistente', rotina: 'Minha rotina',
+  diario: 'Diário de saúde', consulta: 'Meu plano de cuidado', acessibilidade: 'Acessibilidade',
+  biblioteca: 'Biblioteca de saúde',
+};
+let storageIssue = false;
+let state = emptyState();
+try {
+  const stored = JSON.parse(localStorage.getItem(key));
+  if (stored && Array.isArray(stored.tasks) && Array.isArray(stored.notes)) {
+    state = { ...state, ...stored };
+  }
+} catch {
+  storageIssue = true;
+}
+let context = null;
+let speechVoice;
+let lastAnswer = '';
+let currentDay = '';
+
+function announce(message) {
+  byId('status').textContent = message;
+}
+
+function save(message) {
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+    announce(message);
+  } catch {
+    announce('O navegador bloqueou o armazenamento. As alterações ficam disponíveis enquanto esta página estiver aberta.');
+  }
+}
+
+function dayKey(date = new Date()) {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].join('-');
+}
+
+function element(tag, value) {
+  const item = document.createElement(tag);
+  item.textContent = value;
+  return item;
+}
+
+const libraryNames = {
+  condition: 'Tema de saúde',
+  protocol: 'Protocolo do SUS',
+  specialty: 'Especialidade médica',
+  area: 'Área de atuação médica',
+};
+const normalizeSearch = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+const libraryIndex = entries.map(entry => ({
+  ...entry,
+  index: normalizeSearch(entry.title + ' ' + entry.terms),
+}));
+let matches = [];
+let displayed = 0;
+
+function showMoreLibraryEntries() {
+  const list = byId('library-results');
+  const next = matches.slice(displayed, displayed + 15);
+  for (const entry of next) {
+    const title = element('h3', entry.title);
+    const link = element('a', entry.category === 'specialty' || entry.category === 'area'
+      ? 'Consultar a lista do CFM (PDF)' : 'Abrir fonte');
+    link.href = entry.url;
+    link.setAttribute('aria-label', link.textContent + ' — ' + entry.title);
+    const row = element('li', '');
+    row.append(title, element('p', libraryNames[entry.category]), link);
+    list.append(row);
+  }
+  displayed += next.length;
+  byId('library-more').hidden = displayed >= matches.length;
+  byId('library-count').textContent = matches.length
+    ? displayed + ' de ' + matches.length + ' resultados.'
+    : 'Nenhum resultado no índice local. Consulte as fontes abaixo para ampliar a busca.';
+}
+
+function searchLibrary() {
+  const tokens = normalizeSearch(byId('library-query').value).match(/[\p{L}\p{N}]+/gu) ?? [];
+  const category = byId('library-category').value;
+  matches = libraryIndex.filter(entry => (!category || entry.category === category)
+    && tokens.every(token => entry.index.includes(token)));
+  displayed = 0;
+  byId('library-results').replaceChildren();
+  showMoreLibraryEntries();
+}
+
+byId('library-form').addEventListener('submit', event => {
+  event.preventDefault();
+  searchLibrary();
+});
+byId('library-category').addEventListener('change', searchLibrary);
+byId('library-more').addEventListener('click', () => {
+  const firstIndex = displayed;
+  showMoreLibraryEntries();
+  byId('library-results').children[firstIndex]?.querySelector('a').focus();
+});
+searchLibrary();
+
+function removeButton(label, remove) {
+  const button = element('button', 'Excluir');
+  button.type = 'button';
+  button.setAttribute('aria-label', label);
+  button.addEventListener('click', remove);
+  return button;
+}
+
+function showSection(moveFocus = false) {
+  const hash = location.hash.slice(1);
+  if (hash === 'main') return;
+  const active = Object.hasOwn(sections, hash) ? hash : 'inicio';
+  for (const name of Object.keys(sections)) byId(name).hidden = name !== active;
+  for (const link of document.querySelectorAll('nav a')) {
+    if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  document.title = active === 'inicio' ? 'EntreDias | Seu espaço de cuidado' : sections[active] + ' | EntreDias';
+  if (moveFocus) {
+    const heading = byId(active).querySelector('h1');
+    heading.tabIndex = -1;
+    heading.focus();
+  }
+}
+
+function renderTasks() {
+  const list = byId('tasks');
+  list.replaceChildren();
+  const sorted = [...state.tasks].sort((a, b) => (a.hour || '24:00').localeCompare(b.hour || '24:00'));
+  for (const task of sorted) {
+    const row = element('li', '');
+    row.className = 'row spread';
+    const label = element('label', '');
+    const done = document.createElement('input');
+    done.type = 'checkbox';
+    done.checked = task.completedOn === currentDay;
+    done.addEventListener('change', () => {
+      task.completedOn = done.checked ? currentDay : null;
+      save(done.checked ? 'Cuidado concluído hoje.' : 'Cuidado reaberto.');
+      renderOverview();
+    });
+    label.append(done, document.createTextNode(task.hour ? task.hour + ' · ' + task.name : task.name));
+    row.append(label, removeButton('Excluir ' + task.name, () => {
+      state.tasks = state.tasks.filter(item => item !== task);
+      save('Cuidado excluído.');
+      renderTasks();
+      byId('task').focus();
+    }));
+    list.append(row);
+  }
+  if (!sorted.length) list.append(element('li', 'Sua lista está vazia. Adicione um cuidado acima.'));
+  renderOverview();
+}
+
+function renderOverview() {
+  const total = state.tasks.length;
+  const done = state.tasks.filter(task => task.completedOn === currentDay).length;
+  byId('overview').textContent = total
+    ? done + ' de ' + total + ' concluídos.'
+    : 'Adicione seu primeiro cuidado à rotina.';
+}
+
+function renderNotes() {
+  const list = byId('notes');
+  list.replaceChildren();
+  for (const note of state.notes) {
+    const row = element('li', '');
+    const title = element('h3', note.condition || 'Anotação');
+    const time = element('time', new Date(note.date).toLocaleString('pt-BR'));
+    time.dateTime = note.date;
+    row.append(title, time, element('p', note.text), removeButton('Excluir anotação de ' + time.textContent, () => {
+      if (!confirm('Excluir esta anotação?')) return;
+      state.notes = state.notes.filter(item => item !== note);
+      save('Anotação excluída.');
+      renderNotes();
+      byId('note').focus();
+    }));
+    list.append(row);
+  }
+  if (!state.notes.length) list.append(element('li', 'Suas anotações aparecerão aqui.'));
+  byId('download').disabled = !state.notes.length;
+}
+
+function applySettings() {
+  for (const setting of ['large', 'contrast']) {
+    byId(setting).checked = Boolean(state[setting]);
+    document.documentElement.classList.toggle(setting, Boolean(state[setting]));
+  }
+}
+
+function updateDate() {
+  const date = new Date();
+  if (dayKey(date) === currentDay) return;
+  currentDay = dayKey(date);
+  const today = byId('today');
+  today.dateTime = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  today.textContent = date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  renderTasks();
+}
+
+function ask(message) {
+  const question = message.trim();
+  if (!question) return;
+  const result = respond(question, context);
+  context = result.context ?? null;
+  lastAnswer = result.answer;
+  const user = element('p', question);
+  user.className = 'question';
+  const reply = element('p', result.answer);
+  reply.className = 'reply';
+  if (result.section || result.emergency) {
+    const link = element('a', result.emergency ? 'Ligar para o SAMU 192' : 'Abrir ' + sections[result.section]);
+    link.href = result.emergency ? 'tel:192' : '#' + result.section;
+    reply.append(document.createElement('br'), link);
+  }
+  const log = byId('messages');
+  log.append(user, reply);
+  log.scrollTop = log.scrollHeight;
+  byId('read').hidden = !speechVoice;
+}
+
+byId('chat-form').addEventListener('submit', event => {
+  event.preventDefault();
+  ask(byId('question').value);
+  byId('question').value = '';
+  byId('question').focus();
+});
+for (const prompt of document.querySelectorAll('[data-question]')) {
+  prompt.addEventListener('click', () => ask(prompt.dataset.question));
+}
+
+byId('routine-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = byId('task').value.trim();
+  if (!name) { announce('Digite o nome do cuidado.'); return; }
+  state.tasks.push({ name, hour: byId('hour').value, completedOn: null });
+  save('Cuidado adicionado.');
+  event.currentTarget.reset();
+  renderTasks();
+  byId('task').focus();
+});
+
+byId('diary-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const text = byId('note').value.trim();
+  if (!text) { announce('Digite sua anotação.'); return; }
+  state.notes.unshift({ text, condition: byId('condition').value.trim(), date: new Date().toISOString() });
+  save('Anotação salva.');
+  event.currentTarget.reset();
+  renderNotes();
+  byId('note').focus();
+});
+
+function downloadText(content, filename) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+byId('download').addEventListener('click', () => {
+  const content = state.notes.map(note => [
+    new Date(note.date).toLocaleString('pt-BR'), note.condition || 'Anotação', note.text,
+  ].join('\n')).join('\n\n');
+  downloadText(content, 'entredias-diario.txt');
+});
+
+function renderPlan() {
+  for (const field of planFields) byId(field).value = state.plan?.[field] ?? '';
+  byId('export-plan').disabled = !planFields.some(field => state.plan?.[field]);
+}
+
+byId('plan-form').addEventListener('submit', event => {
+  event.preventDefault();
+  state.plan = Object.fromEntries(planFields.map(field => [field, byId(field).value.trim()]));
+  renderPlan();
+  save('Plano de cuidado salvo.');
+});
+
+byId('export-plan').addEventListener('click', () => {
+  const fields = planFields.filter(field => state.plan[field]).map(field => {
+    const label = byId(field).labels[0].textContent;
+    return label + '\n' + state.plan[field];
+  });
+  downloadText(['Meu plano de cuidado', ...fields].join('\n\n'), 'entredias-plano.txt');
+});
+
+for (const setting of ['large', 'contrast']) {
+  byId(setting).addEventListener('change', event => {
+    state[setting] = event.currentTarget.checked;
+    applySettings();
+    save('Preferência atualizada.');
+  });
+}
+
+byId('erase').addEventListener('click', () => {
+  if (!confirm('Apagar a rotina, o plano, os registros, as preferências e a conversa aberta?')) return;
+  state = emptyState();
+  context = null;
+  lastAnswer = '';
+  window.speechSynthesis?.cancel();
+  byId('messages').replaceChildren(element('p', 'Como posso ajudar você hoje?'));
+  byId('messages').firstChild.className = 'reply';
+  byId('read').hidden = true;
+  byId('question').value = '';
+  byId('routine-form').reset();
+  byId('diary-form').reset();
+  applySettings();
+  renderTasks();
+  renderNotes();
+  renderPlan();
+  try {
+    localStorage.removeItem(key);
+    announce('Dados apagados.');
+  } catch {
+    announce('A página foi limpa. O navegador bloqueou o acesso aos dados salvos.');
+  }
+});
+
+if ('speechSynthesis' in window) {
+  const refreshVoice = () => {
+    speechVoice = speechSynthesis.getVoices().find(voice => voice.localService && /^pt(?:-|$)/i.test(voice.lang));
+    byId('read').hidden = !speechVoice || !lastAnswer;
+  };
+  refreshVoice();
+  speechSynthesis.addEventListener('voiceschanged', refreshVoice);
+  byId('read').addEventListener('click', () => {
+    const speech = new SpeechSynthesisUtterance(lastAnswer);
+    speech.voice = speechVoice;
+    speech.lang = speechVoice.lang;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(speech);
+  });
+}
+
+addEventListener('hashchange', () => {
+  announce('');
+  showSection(true);
+  updateDate();
+});
+document.addEventListener('visibilitychange', updateDate);
+setInterval(updateDate, 30000);
+showSection();
+applySettings();
+updateDate();
+renderNotes();
+renderPlan();
+if (storageIssue) announce('Os dados anteriores não puderam ser carregados neste navegador.');

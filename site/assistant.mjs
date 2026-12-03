@@ -1,0 +1,71 @@
+const topics = [
+  {
+    match: /\b(ileostomia|iliostomia|estomia|ostomia|estoma|bolsa coletora)\b/,
+    answer: 'Para organizar sua rotina com a ileostomia, anote os materiais que sua equipe indicou e quando precisa repor cada item. No diário, registre mudanças na bolsa, no efluente ou na pele ao redor do estoma para relatar à equipe.\n\nNa consulta, pergunte quais mudanças exigem contato e com quem falar fora do horário. Se algo mudou e preocupa você agora, procure orientação da equipe que acompanha sua estomia.',
+    section: 'diario',
+  },
+  {
+    match: /\b(rar[ao]s?|genetic[ao]s?)\b/,
+    answer: 'Monte uma linha do tempo com os primeiros sintomas, exames, consultas e mudanças no dia a dia. Se você já tem diagnóstico, anote o nome conforme consta no laudo.\n\nPara a próxima consulta, leve suas duas dúvidas mais importantes e pergunte quem coordena o acompanhamento entre especialidades.',
+    section: 'diario',
+  },
+  {
+    match: /\b(surdez|surd[ao]s?|auditiv[ao]s?|libras|fala|comunicacao|nao verbal)\b/,
+    answer: 'No plano de cuidado, registre como prefere se comunicar. Pode ser por Libras, texto, pranchas de comunicação ou outra forma que você usa. Antes da consulta, peça à equipe que confirme como vai oferecer esse apoio e como você pode tirar dúvidas depois.',
+    section: 'consulta',
+  },
+  {
+    match: /\b(cegueira|ceg[ao]s?|visual|baixa visao|leitor de tela)\b/,
+    answer: 'Você pode registrar no plano como prefere receber informações, por exemplo em texto compatível com leitor de tela, áudio ou letra ampliada. Antes de ir ao atendimento, pergunte como funciona a chegada e como identificar quem vai atender você.',
+    section: 'consulta',
+  },
+  {
+    match: /\b(mobilidade|cadeira de rodas|deficiencia fisica|amputacao|andador)\b/,
+    answer: 'Antes de um atendimento, pergunte sobre o trajeto desde a entrada, o banheiro acessível e o espaço para seu equipamento. Anote no plano se precisa de ajuda em alguma etapa e como prefere recebê-la.',
+    section: 'consulta',
+  },
+  {
+    match: /\b(autis\w*|neurodiverg\w*|intelectual|sensorial|aprendizagem|cognitiv[ao]s?)\b/,
+    answer: 'No plano, descreva o que ajuda você durante um atendimento. Você pode pedir instruções em etapas, tempo para responder, uma espera em local mais tranquilo ou a presença de alguém de sua escolha.',
+    section: 'consulta',
+  },
+  {
+    match: /\b(deficiencias?|acessibilidade|apoio|barreiras?)\b/,
+    answer: 'Escolha uma atividade que você quer tornar mais acessível. Anote o que dificulta a tarefa e o apoio que funciona para você. No plano de cuidado, há um espaço para escrever como prefere receber apoio e levar essa informação à equipe.',
+    section: 'consulta',
+  },
+  {
+    match: /\b(consulta|consultas|exames?|perguntas|acompanhamento|plano de cuidado|orientacoes)\b/,
+    answer: 'Para preparar sua consulta, escreva o que motivou a visita, quando começou e como afeta sua rotina. Separe a lista de medicamentos em uso e os exames que sua equipe solicitou.\n\nPerguntas para levar\n• O que devo acompanhar até o retorno?\n• Em quais situações devo entrar em contato e por qual canal?\n• Quando e com quem devo agendar a próxima avaliação?',
+    section: 'consulta',
+  },
+  {
+    match: /\b(rotina|lembrete|lembretes|agenda|horarios?|tarefas?|cuidados?|organizar)\b/,
+    answer: 'Na sua lista diária, registre cada cuidado já combinado com sua equipe. Dê um nome fácil de reconhecer e, se fizer sentido, coloque o horário. Marque cada item conforme for concluído.',
+    section: 'rotina',
+  },
+  {
+    match: /\b(diario|anotar|registro|registrar|sintomas?|relato|mudanca)\b/,
+    answer: 'No seu diário, escreva o que aconteceu, quando começou e como afetou sua rotina. Você pode baixar os registros para levar à próxima consulta. Se o sintoma é novo, está piorando ou preocupa você, entre em contato com sua equipe de saúde.',
+    section: 'diario',
+  },
+];
+
+export function respond(message, context = null) {
+  const query = message.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  if (/\b(emergencia|urgencia|192|dor no peito|falta de ar|sem ar|nao consigo respirar|desmaio|desmaiou|convulsao|perda de consciencia|sangramento intenso)\b/.test(query)) {
+    return { answer: 'Se há uma emergência acontecendo agora, acione o SAMU pelo 192 no Brasil. Em outro país, use o número local de emergência. Siga as instruções do serviço de emergência.', emergency: true };
+  }
+  if (/\b(doses?|dosagem|quantos mg|posologia|prescricao|diagnosticar|diagnostico|que doenca|o que eu tenho|remedios?|medicamentos?|tomar|suspender|parar de|cura|tratar|tratamento|posso comer|o que comer)\b/.test(query)) {
+    return { answer: 'Para decisões de tratamento, diagnóstico, alimentação ou medicamentos, consulte a equipe que conhece seu histórico. Na Biblioteca de saúde você encontra protocolos do SUS e pode pesquisar pelo nome da condição.', section: 'biblioteca' };
+  }
+  if (/\b(medic[oa]s?|especialidades?|especialistas?|protocolos?|biblioteca|cid)\b/.test(query)) {
+    return { answer: 'Na Biblioteca de saúde, você pode pesquisar especialidades e áreas de atuação reconhecidas pelo CFM, além de doenças e protocolos do SUS.', section: 'biblioteca' };
+  }
+  const topic = topics.find(item => item.match.test(query));
+  if (topic) return { ...topic, context: topics.indexOf(topic) };
+  if (context !== null && /\b(como|exemplo|mais|o que)\b/.test(query)) {
+    return { ...topics[context], context };
+  }
+  return { answer: 'Posso ajudar com rotina, registros de saúde, preparação de consultas e necessidades de acessibilidade. Qual atividade você quer organizar hoje?' };
+}

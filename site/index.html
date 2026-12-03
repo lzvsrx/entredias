@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Assistente de rotina acessível para organizar cuidados, registros e consultas.">
+<title>EntreDias | Seu espaço de cuidado</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<aside class="sidebar">
+  <a class="brand" href="#inicio"><span class="mark" aria-hidden="true">✳</span><span>EntreDias<small>ESPAÇO DE CUIDADO</small></span></a>
+  <nav aria-label="Menu principal">
+    <a href="#inicio"><span aria-hidden="true">⌂</span> Visão geral</a>
+    <a href="#assistente"><span aria-hidden="true">✧</span> Assistente</a>
+    <a href="#rotina"><span aria-hidden="true">☑</span> Minha rotina</a>
+    <a href="#diario"><span aria-hidden="true">▤</span> Diário de saúde</a>
+    <a href="#consulta"><span aria-hidden="true">◇</span> Meu plano de cuidado</a>
+    <a href="#biblioteca"><span aria-hidden="true">▥</span> Biblioteca de saúde</a>
+    <a href="#acessibilidade"><span aria-hidden="true">◉</span> Acessibilidade</a>
+  </nav>
+  <div class="side-foot"><strong>Precisa de socorro?</strong><br><a href="tel:192">SAMU 192 · Brasil</a><br><a href="https://www.gov.br/saude/pt-br/composicao/saes/samu-192/">Sobre o SAMU</a></div>
+</aside>
+<main id="main" tabindex="-1">
+  <header class="top"><span>Meu espaço de cuidado</span><time id="today"></time></header>
+  <section id="inicio" class="view">
+    <div class="hero">
+      <div class="hero-text"><h1>Cuidado no<br> seu <em>ritmo.</em></h1>
+      <p>Organize sua rotina, registre como você está e prepare suas próximas consultas em um só lugar.</p>
+      <a class="button" href="#assistente">Conversar com o assistente</a></div>
+      <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i><i></i><span>✦</span></div>
+    </div>
+    <section aria-labelledby="atalhos">
+      <h2 id="atalhos">O que você precisa hoje?</h2>
+      <div class="cards">
+        <a href="#rotina" class="card"><span class="tile" aria-hidden="true">☑</span><h3>Minha rotina</h3><p>Organize os cuidados que fazem parte do seu dia.</p></a>
+        <a href="#diario" class="card"><span class="tile purple" aria-hidden="true">▤</span><h3>Diário de saúde</h3><p>Anote mudanças e leve seu relato à consulta.</p></a>
+        <a href="#consulta" class="card"><span class="tile peach" aria-hidden="true">◇</span><h3>Meu plano de cuidado</h3><p>Guarde as orientações da equipe e prepare o próximo atendimento.</p></a>
+      </div>
+    </section>
+    <section class="panel overview"><div><h2>Cuidados de hoje</h2><p id="overview"></p></div><a href="#rotina">Abrir minha rotina</a></section>
+  </section>
+  <section id="assistente" class="view" hidden>
+    <h1>Assistente</h1>
+    <p>Ajuda para organizar seu cuidado e conversar com sua equipe de saúde. Para diagnóstico, doses e decisões de tratamento, procure sua equipe.</p>
+    <div class="panel chat">
+      <div id="messages" role="log" aria-label="Conversa" tabindex="0"><p class="reply">Como posso ajudar você hoje?</p></div>
+      <div class="prompts" aria-label="Sugestões">
+        <button type="button" data-question="Quero organizar minha ileostomia">Ileostomia</button>
+        <button type="button" data-question="Tenho uma doença rara">Doenças raras</button>
+        <button type="button" data-question="Quero apoio de acessibilidade">Apoio à deficiência</button>
+        <button type="button" data-question="Quero preparar uma consulta">Preparar consulta</button>
+      </div>
+      <form id="chat-form"><label for="question">Sua mensagem</label><div class="row"><input id="question" name="question" required maxlength="600" placeholder="Ex. Quero organizar minha rotina"><button class="button">Enviar</button></div></form>
+      <button type="button" id="read" hidden>Ler última resposta em voz alta</button>
+    </div>
+  </section>
+  <section id="rotina" class="view" hidden>
+    <h1>Minha rotina</h1><p>Crie uma lista diária com cuidados combinados com sua equipe. Os horários ficam visíveis nesta página.</p>
+    <form id="routine-form" class="panel"><label for="task">Cuidado</label><input id="task" required maxlength="120" placeholder="Ex. Conferir meus materiais"><label for="hour">Horário (opcional)</label><input id="hour" type="time"><button class="button">Adicionar cuidado</button></form>
+    <h2>Lista de hoje</h2><ul class="entries" id="tasks"></ul>
+  </section>
+  <section id="diario" class="view" hidden>
+    <h1>Diário de saúde</h1><p>Registre o que mudou, quando começou e como isso afetou seu dia.</p>
+    <form id="diary-form" class="panel"><label for="condition">Condição ou assunto (opcional)</label><input id="condition" maxlength="120" placeholder="Ex. Ileostomia, mobilidade ou energia"><label for="note">Sua anotação</label><textarea id="note" required maxlength="2000" rows="4"></textarea><button class="button">Salvar anotação</button></form>
+    <div class="row spread"><h2>Meus registros</h2><button type="button" id="download" disabled>Baixar registros (.txt)</button></div>
+    <ul class="entries" id="notes"></ul>
+  </section>
+  <section id="consulta" class="view" hidden>
+    <h1>Meu plano de cuidado</h1>
+    <p>Reúna o que foi combinado com a equipe de saúde e o que você quer levar para o próximo atendimento.</p>
+    <form id="plan-form" class="panel">
+      <label for="care-team">Equipe ou contato de referência</label>
+      <input id="care-team" maxlength="180" placeholder="Ex. Ambulatório de estomias">
+      <label for="care-instructions">Orientações recebidas da equipe</label>
+      <textarea id="care-instructions" maxlength="2400" rows="4"></textarea>
+      <label for="care-questions">Mudanças e perguntas para a consulta</label>
+      <textarea id="care-questions" maxlength="2400" rows="4"></textarea>
+      <label for="care-access">Como prefiro receber apoio</label>
+      <textarea id="care-access" maxlength="1200" rows="3" placeholder="Ex. Preciso de instruções por escrito e de tempo para responder."></textarea>
+      <div class="prompts">
+        <button class="button">Salvar plano</button>
+        <button type="button" id="export-plan" disabled>Baixar plano salvo (.txt)</button>
+      </div>
+    </form>
+  </section>
+  <section id="biblioteca" class="view" hidden>
+    <h1>Biblioteca de saúde</h1>
+    <p>Pesquise condições, protocolos do SUS e especialidades. A escolha do tratamento e do profissional depende da avaliação da sua equipe de saúde.</p>
+    <form id="library-form" class="panel" role="search">
+      <label for="library-query">Buscar na biblioteca</label>
+      <input id="library-query" type="search" maxlength="120" placeholder="Ex. diabetes, ileostomia ou cardiologia">
+      <label for="library-category">Tipo de resultado</label>
+      <select id="library-category">
+        <option value="">Todos</option>
+        <option value="condition">Temas e condições</option>
+        <option value="protocol">Protocolos de diagnóstico e tratamento</option>
+        <option value="specialty">Especialidades médicas</option>
+        <option value="area">Áreas de atuação médica</option>
+      </select>
+      <button class="button">Buscar</button>
+    </form>
+    <h2>Resultados</h2>
+    <p id="library-count" role="status"></p>
+    <ul id="library-results" class="entries"></ul>
+    <button id="library-more" type="button" hidden>Mostrar mais resultados</button>
+    <h2>Pesquisar nas fontes</h2>
+    <div class="panel">
+      <ul class="source-links">
+        <li><a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z">Ministério da Saúde · Saúde de A a Z</a></li>
+        <li><a href="https://www.who.int/standards/classifications/classification-of-diseases/international-classification-of-diseases">OMS · Classificação Internacional de Doenças (CID)</a></li>
+        <li><a href="https://www.orpha.net/pt/disease">Orphanet · Catálogo de doenças raras</a></li>
+        <li><a href="https://www.gov.br/conitec/pt-br/assuntos/avaliacao-de-tecnologias-em-saude/protocolos-clinicos-e-diretrizes-terapeuticas/pcdt">Conitec · Protocolos e diretrizes do SUS</a></li>
+        <li><a href="https://sistemas.cfm.org.br/normas/arquivos/resolucoes/BR/2026/2472_2026.pdf">CFM · Especialidades e áreas de atuação (PDF)</a></li>
+      </ul>
+    </div>
+  </section>
+  <section id="acessibilidade" class="view" hidden>
+    <h1>Acessibilidade</h1>
+    <div class="panel settings">
+      <label><input type="checkbox" id="large"> Usar texto maior</label>
+      <label><input type="checkbox" id="contrast"> Usar alto contraste</label>
+      <p>O assistente oferece leitura em voz alta quando o navegador disponibiliza uma voz local em português.</p>
+    </div>
+    <h2>Privacidade</h2><div class="panel"><p>Sua lista, seu plano e seu diário ficam salvos neste navegador, sem conta. A conversa fica apenas na página aberta. Quem usa o mesmo perfil do navegador pode abrir os registros.</p><button type="button" id="erase">Apagar meus dados deste navegador</button></div>
+  </section>
+  <footer>EntreDias · Apoio à rotina de cuidado</footer>
+  <div id="status" role="status"></div>
+</main>
+</body>
+</html>

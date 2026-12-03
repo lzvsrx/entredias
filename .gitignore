@@ -1,0 +1,7 @@
+/.marscode/
+/tmp/
+/.agents/
+/.codex/
+/.aws/
+.env
+.env.*
