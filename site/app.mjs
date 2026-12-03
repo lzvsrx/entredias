@@ -1,5 +1,4 @@
 import { respond } from './assistant.mjs';
-import { entries } from './library-data.mjs';
 
 const byId = id => document.getElementById(id);
 const key = 'entredias-v1';
@@ -55,10 +54,8 @@ const libraryNames = {
   area: 'Área de atuação médica',
 };
 const normalizeSearch = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-const libraryIndex = entries.map(entry => ({
-  ...entry,
-  index: normalizeSearch(entry.title + ' ' + entry.terms),
-}));
+let libraryIndex;
+let libraryLoading = false;
 let matches = [];
 let displayed = 0;
 
@@ -82,7 +79,24 @@ function showMoreLibraryEntries() {
     : 'Nenhum resultado no índice local. Consulte as fontes abaixo para ampliar a busca.';
 }
 
-function searchLibrary() {
+async function searchLibrary() {
+  if (!libraryIndex) {
+    if (libraryLoading) return;
+    libraryLoading = true;
+    byId('library-count').textContent = 'Carregando a biblioteca…';
+    try {
+      const { entries } = await import('./library-data.mjs');
+      libraryIndex = entries.map(entry => ({
+        ...entry,
+        index: normalizeSearch(entry.title + ' ' + entry.terms),
+      }));
+    } catch {
+      byId('library-count').textContent = 'O índice não carregou. Recarregue a página ou consulte as fontes abaixo.';
+      return;
+    } finally {
+      libraryLoading = false;
+    }
+  }
   const tokens = normalizeSearch(byId('library-query').value).match(/[\p{L}\p{N}]+/gu) ?? [];
   const category = byId('library-category').value;
   matches = libraryIndex.filter(entry => (!category || entry.category === category)
@@ -102,7 +116,6 @@ byId('library-more').addEventListener('click', () => {
   showMoreLibraryEntries();
   byId('library-results').children[firstIndex]?.querySelector('a').focus();
 });
-searchLibrary();
 
 function removeButton(label, remove) {
   const button = element('button', 'Excluir');
@@ -117,6 +130,7 @@ function showSection(moveFocus = false) {
   if (hash === 'main') return;
   const active = Object.hasOwn(sections, hash) ? hash : 'inicio';
   for (const name of Object.keys(sections)) byId(name).hidden = name !== active;
+  if (active === 'biblioteca' && !libraryIndex) searchLibrary();
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -345,8 +359,11 @@ addEventListener('hashchange', () => {
   showSection(true);
   updateDate();
 });
-document.addEventListener('visibilitychange', updateDate);
-setInterval(updateDate, 30000);
+function updateVisibleDate() {
+  if (!document.hidden) updateDate();
+}
+document.addEventListener('visibilitychange', updateVisibleDate);
+setInterval(updateVisibleDate, 30000);
 showSection();
 applySettings();
 updateDate();
