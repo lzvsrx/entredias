@@ -204,3 +204,7 @@ summary { cursor: pointer; padding-block: .65rem; }
 .followup-entries button { justify-self: start; }
 #invite-result { margin-block-start: .55rem; }
 #invite-result input { margin-block: .35rem; }
+
+.condition-guide summary { padding: .4rem 0; font-weight: 750; }
+.condition-guide h3 { margin: .8rem 0 .3rem; }
+.condition-guide[open] { padding-bottom: .35rem; }

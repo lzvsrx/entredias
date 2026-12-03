@@ -62,3 +62,7 @@ Ao entrar em uma conta vazia, a tela de acessibilidade permite copiar explicitam
 Após criar a conta, abra o cadastro para registrar condições informadas, alergias, necessidades de apoio, responsáveis por área e orientações da equipe com autoria e data. Os cuidados registrados aparecem em **Minha rotina**, preservando o texto e a frequência informados.
 
 O titular pode gerar um link privado de uso único para uma conta convidada, com acesso por até 24 horas desde a criação e opção de revogar antes. A permissão permite consultar e editar somente o cadastro de acompanhamento compartilhado. A conta convidada não tem acesso ao diário, ao plano, às preferências ou aos demais registros. O EntreDias registra o nome da conta que salvou a última versão. O aplicativo não verifica inscrição profissional nem cria prescrições. Use dados fictícios no teste público.
+
+### Fichas por condição
+
+Na biblioteca, selecione **Fichas por condição**. Cada ficha descreve os profissionais que podem participar, exemplos de opções de cuidado, uma pergunta para a próxima consulta e a fonte oficial. As fichas são educativas. Registre o cuidado definido pela própria equipe em **Acompanhamento**, com autoria e data, para aparecer na rotina.

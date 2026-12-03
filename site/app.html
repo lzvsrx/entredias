@@ -153,12 +153,14 @@
   <section id="biblioteca" class="view" hidden>
     <h1>Biblioteca de saúde</h1>
     <p>Pesquise condições, protocolos do SUS e especialidades. A escolha do tratamento e do profissional depende da avaliação da sua equipe de saúde.</p>
+    <p>Nas fichas por condição, veja quem costuma participar do cuidado, quais opções a equipe pode avaliar e o que perguntar na consulta.</p>
     <form id="library-form" class="panel" role="search">
       <label for="library-query">Buscar na biblioteca</label>
       <input id="library-query" type="search" maxlength="120" placeholder="Ex. diabetes, ileostomia ou cardiologia">
       <label for="library-category">Tipo de resultado</label>
       <select id="library-category">
         <option value="">Todos</option>
+        <option value="condition-guide">Fichas por condição</option>
         <option value="condition">Temas e condições</option>
         <option value="protocol">Protocolos de diagnóstico e tratamento</option>
         <option value="specialty">Especialidades médicas</option>

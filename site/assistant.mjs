@@ -72,10 +72,10 @@ export function respond(message, context = null, simple = false) {
   if (/\b(emergencia|urgencia|192|dor no peito|falta de ar|sem ar|nao consigo respirar|desmaio|desmaiou|convulsao|perda de consciencia|sangramento intenso|quero morrer|quero me matar|vou me matar|me machucar|suicidio|tentei me matar)\b/.test(query)) {
     return { answer: 'Se há uma emergência acontecendo agora, acione o SAMU pelo 192 no Brasil. Em outro país, use o número local de emergência. Siga as instruções do serviço de emergência.', emergency: true };
   }
-  if (/\b(doses?|dosagem|quantos mg|posologia|prescricao|diagnosticar|diagnostico|que doenca|o que eu tenho|remedios?|medicamentos?|tomar|suspender|parar de|cura|tratar|tratamento|posso comer|o que comer)\b/.test(query)) {
+  if (/\b(doses?|dosagem|quantos mg|posologia|prescricao|diagnosticar|diagnostico|que doenca|o que eu tenho|remedios?|medicamentos?|tomar|suspender|parar de|cura|tratar|tratamentos?|posso comer|o que comer)\b/.test(query)) {
     return { answer: 'Para decisões de tratamento, diagnóstico, alimentação ou medicamentos, consulte a equipe que conhece seu histórico. Na Biblioteca de saúde você encontra protocolos do SUS e pode pesquisar pelo nome da condição.', section: 'biblioteca' };
   }
-  if (/\b(medic[oa]s?|especialidades?|especialistas?|protocolos?|biblioteca|cid)\b/.test(query)) {
+  if (/\b(medic[oa]s?|especialidades?|especialistas?|protocolos?|biblioteca|cid|quem cuida|quem acompanha)\b/.test(query)) {
     return { answer: 'Na Biblioteca de saúde, você pode pesquisar especialidades e áreas de atuação reconhecidas pelo CFM, além de doenças e protocolos do SUS.', section: 'biblioteca' };
   }
   const topic = topics.find(item => item.match.test(query));
@@ -86,5 +86,5 @@ export function respond(message, context = null, simple = false) {
   }
   return { answer: simple
     ? 'O que você quer fazer? Escolha um dos botões abaixo da conversa.'
-    : 'Posso ajudar com a rotina, o diário ou a próxima consulta. Escolha um dos botões abaixo ou me diga o que você deseja fazer.' };
+    : 'Posso ajudar com a rotina, o diário ou a próxima consulta. Para pesquisar uma condição, abra a Biblioteca de saúde.', section: 'biblioteca' };
 }

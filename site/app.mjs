@@ -197,24 +197,46 @@ const libraryNames = {
   specialty: 'Especialidade médica',
   area: 'Área de atuação médica',
   guide: 'Guia de saúde ou serviço',
+  'condition-guide': 'Ficha por condição',
 };
 const normalizeSearch = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 let libraryIndex;
 let libraryLoading = false;
+let libraryQuestion = null;
 let matches = [];
 let displayed = 0;
 
-function showMoreLibraryEntries() {
+function showMoreLibraryEntries(openGuide = false) {
   const list = byId('library-results');
   const next = matches.slice(displayed, displayed + 15);
   for (const entry of next) {
-    const title = element('h3', entry.title);
+    if (entry.category === 'condition-guide') {
+      const details = element('details', '');
+      details.className = 'condition-guide';
+      details.open = openGuide;
+      const summary = element('summary', entry.title);
+      details.append(summary);
+      for (const [heading, content] of [
+        ['Equipe que pode acompanhar', entry.team],
+        ['Opções de cuidado descritas nas fontes', entry.options],
+        ['Pergunta para levar à consulta', entry.question],
+      ]) {
+        details.append(element('h3', heading), element('p', content));
+      }
+      const source = element('a', entry.source[0]);
+      source.href = entry.source[1];
+      details.append(source);
+      const row = element('li', '');
+      row.append(details);
+      list.append(row);
+      continue;
+    }
     const link = element('a', entry.category === 'specialty' || entry.category === 'area'
       ? 'Consultar a lista do CFM (PDF)' : 'Abrir fonte');
     link.href = entry.url;
     link.setAttribute('aria-label', link.textContent + ' — ' + entry.title);
     const row = element('li', '');
-    row.append(title, element('p', libraryNames[entry.category]), link);
+    row.append(element('h3', entry.title), element('p', libraryNames[entry.category]), link);
     list.append(row);
   }
   displayed += next.length;
@@ -230,10 +252,13 @@ async function searchLibrary() {
     libraryLoading = true;
     byId('library-count').textContent = 'Carregando a biblioteca…';
     try {
-      const { entries } = await import('./library-data.mjs');
-      libraryIndex = [...careSources, ...entries].map(entry => ({
+      const [{ entries }, { conditionGuides }] = await Promise.all([
+        import('./library-data.mjs'), import('./condition-guides.mjs'),
+      ]);
+      const guides = conditionGuides.map(entry => ({ ...entry, category: 'condition-guide' }));
+      libraryIndex = [...guides, ...careSources, ...entries].map(entry => ({
         ...entry,
-        index: normalizeSearch(entry.title + ' ' + entry.terms),
+        index: normalizeSearch([entry.title, entry.terms, entry.team].filter(Boolean).join(' ')),
       }));
     } catch {
       byId('library-count').textContent = 'O índice não carregou. Recarregue a página ou consulte as fontes abaixo.';
@@ -242,13 +267,24 @@ async function searchLibrary() {
       libraryLoading = false;
     }
   }
+  let openGuide = false;
+  if (libraryQuestion) {
+    const question = ' ' + normalizeSearch(libraryQuestion).replace(/[^a-z0-9]+/g, ' ') + ' ';
+    const found = libraryIndex.filter(entry => entry.category === 'condition-guide' && entry.terms.split('|')
+      .some(term => question.includes(' ' + normalizeSearch(term) + ' ')));
+    const match = found.length === 1 ? found[0] : null;
+    openGuide = Boolean(match);
+    byId('library-query').value = match?.title ?? '';
+    byId('library-category').value = match ? 'condition-guide' : '';
+    libraryQuestion = null;
+  }
   const tokens = normalizeSearch(byId('library-query').value).match(/[\p{L}\p{N}]+/gu) ?? [];
   const category = byId('library-category').value;
   matches = libraryIndex.filter(entry => (!category || entry.category === category)
     && tokens.every(token => entry.index.includes(token)));
   displayed = 0;
   byId('library-results').replaceChildren();
-  showMoreLibraryEntries();
+  showMoreLibraryEntries(openGuide);
 }
 
 byId('library-form').addEventListener('submit', event => {
@@ -259,7 +295,7 @@ byId('library-category').addEventListener('change', searchLibrary);
 byId('library-more').addEventListener('click', () => {
   const firstIndex = displayed;
   showMoreLibraryEntries();
-  byId('library-results').children[firstIndex]?.querySelector('a').focus();
+  byId('library-results').children[firstIndex]?.querySelector('summary, a').focus();
 });
 
 function removeButton(label, remove) {
@@ -275,7 +311,7 @@ function showSection(moveFocus = false) {
   if (hash === 'main') return;
   const active = Object.hasOwn(sections, hash) ? hash : 'inicio';
   for (const name of Object.keys(sections)) byId(name).hidden = name !== active;
-  if (active === 'biblioteca' && !libraryIndex) searchLibrary();
+  if (active === 'biblioteca' && (!libraryIndex || libraryQuestion)) searchLibrary();
   if (active === 'rotina' && account) showCareInstructions();
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
@@ -441,6 +477,9 @@ function ask(message) {
   if (result.section || result.emergency) {
     const link = element('a', result.emergency ? 'Ligar para o SAMU 192' : 'Abrir ' + sections[result.section]);
     link.href = result.emergency ? 'tel:192' : '#' + result.section;
+    if (result.section === 'biblioteca') link.addEventListener('click', () => {
+      libraryQuestion = question;
+    });
     if (result.guide) link.addEventListener('click', () => {
       byId('care-topic').value = result.guide;
       renderGuide();
