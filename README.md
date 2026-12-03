@@ -66,3 +66,9 @@ O titular pode gerar um link privado de uso único para uma conta convidada, com
 ### Fichas por condição
 
 Na biblioteca, selecione **Fichas por condição**. Cada ficha descreve os profissionais que podem participar, exemplos de opções de cuidado, uma pergunta para a próxima consulta e a fonte oficial. As fichas são educativas. Registre o cuidado definido pela própria equipe em **Acompanhamento**, com autoria e data, para aparecer na rotina.
+
+### Catálogo internacional
+
+Na Biblioteca, selecione **MedlinePlus internacional (inglês e espanhol)**. O índice foi gerado a partir do [catálogo público da Biblioteca Nacional de Medicina dos EUA](https://medlineplus.gov/xml.html). Ele reúne títulos, sinônimos de busca e links para as páginas originais. Algumas condições também têm termos de busca em português. O arquivo internacional só é baixado quando esse filtro é aberto.
+
+Para atualizar o índice a partir da fonte, execute `python3 scripts/update-medlineplus.py`, confira os resultados e publique a atualização. A seção **Fontes internacionais** oferece acesso à OMS, à OPAS, à Orphanet e a catálogos de outros países.

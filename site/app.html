@@ -159,7 +159,8 @@
       <input id="library-query" type="search" maxlength="120" placeholder="Ex. diabetes, ileostomia ou cardiologia">
       <label for="library-category">Tipo de resultado</label>
       <select id="library-category">
-        <option value="">Todos</option>
+        <option value="">Referências brasileiras e fichas</option>
+        <option value="international">MedlinePlus internacional (inglês e espanhol)</option>
         <option value="condition-guide">Fichas por condição</option>
         <option value="condition">Temas e condições</option>
         <option value="protocol">Protocolos de diagnóstico e tratamento</option>
@@ -170,6 +171,7 @@
       <button class="button">Buscar</button>
     </form>
     <h2>Resultados</h2>
+    <p id="world-note" hidden></p>
     <p id="library-count" role="status"></p>
     <ul id="library-results" class="entries"></ul>
     <button id="library-more" type="button" hidden>Mostrar mais resultados</button>
@@ -177,11 +179,27 @@
     <div class="panel">
       <ul class="source-links">
         <li><a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z">Ministério da Saúde · Saúde de A a Z</a></li>
-        <li><a href="https://www.who.int/standards/classifications/classification-of-diseases/international-classification-of-diseases">OMS · Classificação Internacional de Doenças (CID)</a></li>
-        <li><a href="https://www.orpha.net/pt/disease">Orphanet · Catálogo de doenças raras</a></li>
         <li><a href="https://www.gov.br/conitec/pt-br/assuntos/avaliacao-de-tecnologias-em-saude/protocolos-clinicos-e-diretrizes-terapeuticas/pcdt">Conitec · Protocolos e diretrizes do SUS</a></li>
         <li><a href="https://sistemas.cfm.org.br/normas/arquivos/resolucoes/BR/2026/2472_2026.pdf">CFM · Especialidades e áreas de atuação (PDF)</a></li>
       </ul>
+    </div>
+    <h2>Fontes internacionais</h2>
+    <div class="panel">
+      <ul class="source-links">
+        <li><a href="https://www.who.int/health-topics">Organização Mundial da Saúde · Temas de saúde</a> (inglês)</li>
+        <li><a href="https://www.who.int/standards/classifications/classification-of-diseases/international-classification-of-diseases">OMS · Classificação Internacional de Doenças (CID)</a> (vários idiomas). Use para identificar nomes e códigos.</li>
+        <li><a href="https://www.paho.org/es/temas">OPAS · Temas de saúde nas Américas</a> (espanhol)</li>
+        <li><a href="https://www.orpha.net/pt/disease/encyclopedia">Orphanet · Enciclopédia de doenças raras</a> (interface em português, conteúdo em vários idiomas)</li>
+        <li><a href="https://medlineplus.gov/spanish/healthtopics.html">MedlinePlus · Temas de saúde</a> (Estados Unidos, espanhol)</li>
+        <li><a href="https://www.nhs.uk/conditions/">NHS · Condições de saúde</a> e <a href="https://www.nhs.uk/tests-and-treatments/">exames e tratamentos</a> (Reino Unido, inglês)</li>
+        <li><a href="https://www.nice.org.uk/guidance">NICE · Diretrizes clínicas</a> (Reino Unido, inglês)</li>
+        <li><a href="https://www.healthdirect.gov.au/health-topics">Healthdirect · Saúde de A a Z</a> (Austrália, inglês)</li>
+      </ul>
+      <details>
+        <summary>Como comparar informações de países diferentes</summary>
+        <p>Confira se o documento trata da mesma condição e faixa etária. Leia para quem a opção foi estudada, quais benefícios e riscos são descritos e qual acompanhamento ela exige. A disponibilidade, o nome dos medicamentos e os critérios de acesso podem variar entre países.</p>
+        <p>Leve a fonte para sua equipe de saúde. Em <a href="acompanhamento.html">Acompanhamento</a>, você pode registrar o que foi definido para o seu caso.</p>
+      </details>
     </div>
   </section>
   <section id="acessibilidade" class="view" hidden>

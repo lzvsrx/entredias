@@ -201,15 +201,45 @@ const libraryNames = {
 };
 const normalizeSearch = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 let libraryIndex;
+let internationalIndex;
+let internationalDate;
+const medlineplus = 'https://medlineplus.gov';
+const languageNames = { en: 'Inglês', es: 'Espanhol' };
 let libraryLoading = false;
 let libraryQuestion = null;
 let matches = [];
 let displayed = 0;
 
+function medlineLink(path, lang, title) {
+  const link = element('a', languageNames[lang]);
+  link.href = medlineplus + path;
+  link.hreflang = lang;
+  link.setAttribute('aria-label', 'MedlinePlus em ' + languageNames[lang].toLowerCase() + ' · ' + title);
+  return link;
+}
+
 function showMoreLibraryEntries(openGuide = false) {
   const list = byId('library-results');
   const next = matches.slice(displayed, displayed + 15);
   for (const entry of next) {
+    if (entry.category === 'international') {
+      const row = element('li', '');
+      const heading = element('h3', entry.title);
+      heading.lang = entry.lang;
+      row.append(heading);
+      if (entry.alternateTitle) {
+        const alternate = element('p', entry.alternateTitle);
+        alternate.lang = entry.alternateLang;
+        row.append(alternate);
+      }
+      const links = element('div', '');
+      links.className = 'entry-actions';
+      links.append(medlineLink(entry.path, entry.lang, entry.title));
+      if (entry.alternatePath) links.append(medlineLink(entry.alternatePath, entry.alternateLang, entry.alternateTitle));
+      row.append(element('p', 'MedlinePlus · Biblioteca Nacional de Medicina dos EUA'), links);
+      list.append(row);
+      continue;
+    }
     if (entry.category === 'condition-guide') {
       const details = element('details', '');
       details.className = 'condition-guide';
@@ -219,13 +249,30 @@ function showMoreLibraryEntries(openGuide = false) {
       for (const [heading, content] of [
         ['Equipe que pode acompanhar', entry.team],
         ['Opções de cuidado descritas nas fontes', entry.options],
+        ['Como o acompanhamento pode acontecer', entry.course],
         ['Pergunta para levar à consulta', entry.question],
       ]) {
-        details.append(element('h3', heading), element('p', content));
+        if (content) details.append(element('h3', heading), element('p', content));
       }
       const source = element('a', entry.source[0]);
       source.href = entry.source[1];
       details.append(source);
+      if (entry.internationalTopic) {
+        const international = element('div', '');
+        international.className = 'entry-actions';
+        international.append(
+          element('span', 'MedlinePlus dos EUA'),
+          medlineLink('/spanish/' + entry.internationalTopic, 'es', entry.title),
+          medlineLink('/' + entry.internationalTopic, 'en', entry.title),
+        );
+        details.append(international);
+      }
+      if (entry.internationalSource) {
+        const otherSource = element('a', entry.internationalSource[0]);
+        otherSource.href = entry.internationalSource[1];
+        otherSource.hreflang = 'en';
+        details.append(otherSource);
+      }
       const row = element('li', '');
       row.append(details);
       list.append(row);
@@ -267,6 +314,28 @@ async function searchLibrary() {
       libraryLoading = false;
     }
   }
+  if (byId('library-category').value === 'international' && !internationalIndex) {
+    if (libraryLoading) return;
+    libraryLoading = true;
+    byId('library-count').textContent = 'Carregando o índice do MedlinePlus…';
+    byId('library-results').replaceChildren();
+    byId('library-more').hidden = true;
+    try {
+      const { internationalCatalog } = await import('./international-topics.mjs');
+      internationalDate = internationalCatalog.date;
+      internationalIndex = internationalCatalog.topics.map(([title, path, lang, alternateTitle, alternatePath, alternateLang, terms]) => ({
+        title, path, lang, alternateTitle, alternatePath, alternateLang,
+        category: 'international', index: normalizeSearch([title, alternateTitle, terms].filter(Boolean).join(' ')),
+      }));
+    } catch {
+      if (byId('library-category').value === 'international') {
+        byId('library-count').textContent = 'O índice internacional não carregou. Use os links na seção Fontes internacionais.';
+        return;
+      }
+    } finally {
+      libraryLoading = false;
+    }
+  }
   let openGuide = false;
   if (libraryQuestion) {
     const question = ' ' + normalizeSearch(libraryQuestion).replace(/[^a-z0-9]+/g, ' ') + ' ';
@@ -280,7 +349,14 @@ async function searchLibrary() {
   }
   const tokens = normalizeSearch(byId('library-query').value).match(/[\p{L}\p{N}]+/gu) ?? [];
   const category = byId('library-category').value;
-  matches = libraryIndex.filter(entry => (!category || entry.category === category)
+  const world = category === 'international';
+  const worldNote = byId('world-note');
+  worldNote.hidden = !world;
+  if (world) {
+    worldNote.textContent = 'Catálogo MedlinePlus.gov (EUA), atualizado em ' + formatDay(internationalDate) + '. Os artigos abrem no idioma indicado.';
+  }
+  const chosenIndex = world ? internationalIndex : libraryIndex;
+  matches = chosenIndex.filter(entry => (!category || entry.category === category)
     && tokens.every(token => entry.index.includes(token)));
   displayed = 0;
   byId('library-results').replaceChildren();
@@ -309,9 +385,13 @@ function removeButton(label, remove) {
 function showSection(moveFocus = false) {
   const hash = location.hash.slice(1);
   if (hash === 'main') return;
-  const active = Object.hasOwn(sections, hash) ? hash : 'inicio';
+  const international = hash === 'biblioteca-internacional';
+  const active = international ? 'biblioteca' : Object.hasOwn(sections, hash) ? hash : 'inicio';
   for (const name of Object.keys(sections)) byId(name).hidden = name !== active;
-  if (active === 'biblioteca' && (!libraryIndex || libraryQuestion)) searchLibrary();
+  if (international) {
+    byId('library-category').value = 'international';
+    searchLibrary();
+  } else if (active === 'biblioteca' && (!libraryIndex || libraryQuestion)) searchLibrary();
   if (active === 'rotina' && account) showCareInstructions();
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
