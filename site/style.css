@@ -298,3 +298,30 @@ summary { cursor: pointer; padding-block: .65rem; }
   .landscape, .account-page::before { display: none; }
   .account-page, .presentation .hero, .workspace .hero { grid-template-columns: 1fr; }
 }
+
+.button.secondary { color: var(--accent); background: var(--surface); }
+.report-options { display: grid; gap: .55rem; }
+.report-options label { min-height: 2rem; }
+.report-options p, #report-status:empty { margin: 0; }
+#report-status:empty { display: none; }
+#report-content { white-space: pre-wrap; overflow-wrap: anywhere; }
+#report-content h3 { margin-top: 1.15rem; }
+@media print {
+  body:has(#resumo:not([hidden]) #report-preview:not([hidden])) {
+    display: block;
+    color: #000;
+    background: #fff;
+  }
+  body:has(#resumo:not([hidden]) #report-preview:not([hidden])) :is(.sidebar, .top, .account-strip, #status, footer, .skip, #resumo > h1, #resumo > p, #report-form, .report-actions) {
+    display: none;
+  }
+  body:has(#resumo:not([hidden]) #report-preview:not([hidden])) main,
+  body:has(#resumo:not([hidden]) #report-preview:not([hidden])) #report-preview {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    border: 0;
+  }
+  #report-content p { color: #000; }
+  #report-content h3 { break-after: avoid; }
+}

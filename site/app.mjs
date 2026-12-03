@@ -13,7 +13,7 @@ const emptyState = () => ({ tasks: [], notes: [], plan: {}, large: false, contra
 const sections = {
   inicio: 'Visão geral', assistente: 'Assistente', rotina: 'Minha rotina',
   diario: 'Diário de saúde', consulta: 'Meu plano de cuidado', acessibilidade: 'Acessibilidade',
-  biblioteca: 'Biblioteca de saúde',
+  biblioteca: 'Biblioteca de saúde', resumo: 'Resumo para consulta',
 };
 let storageIssue = false;
 let state = emptyState();
@@ -104,6 +104,7 @@ async function sync() {
 }
 
 function save(message) {
+  clearReport();
   if (account) {
     pending = { data: structuredClone(state), message };
     if (!blocked) sync();
@@ -413,8 +414,9 @@ function showSection(moveFocus = false) {
     searchLibrary();
   } else if (active === 'biblioteca' && (!libraryIndex || libraryQuestion)) searchLibrary();
   if (active === 'rotina' && account) showCareInstructions();
+
   for (const link of document.querySelectorAll('nav a')) {
-    if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
+    if (link.hash === '#' + (active === 'resumo' ? 'consulta' : active)) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   document.title = active === 'inicio' ? 'EntreDias | Seu espaço de cuidado' : sections[active] + ' | EntreDias';
@@ -758,6 +760,84 @@ byId('export-plan').addEventListener('click', () => {
   if (summary) downloadText('Meu plano de cuidado\n\n' + summary, 'entredias-plano.txt');
 });
 
+const reportForm = byId('report-form');
+const reportPreview = byId('report-preview');
+const reportContent = byId('report-content');
+let reportText = '';
+
+function clearReport() {
+  reportPreview.hidden = true;
+  reportContent.replaceChildren();
+  byId('report-status').textContent = '';
+  reportText = '';
+}
+
+function noteDay(note) {
+  if (note.occurred) return note.occurred;
+  const date = new Date(note.date);
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')].join('-');
+}
+
+reportForm.addEventListener('input', () => {
+  clearReport();
+  byId('report-period').hidden = !byId('report-notes').checked;
+});
+
+reportForm.addEventListener('submit', event => {
+  event.preventDefault();
+  clearReport();
+  const parts = [];
+  const purpose = byId('report-purpose').value.trim();
+  const from = byId('report-start').value;
+  const to = byId('report-end').value;
+  if (byId('report-notes').checked && from && to && from > to) {
+    byId('report-status').textContent = 'A data final deve ser igual ou posterior à data inicial.';
+    byId('report-end').focus();
+    return;
+  }
+  if (purpose) parts.push(['Assunto da consulta', purpose]);
+  if (byId('report-plan').checked) {
+    parts.push(['Plano de cuidado', planSummary(state.plan ?? {}) || 'Nenhum plano registrado.']);
+  }
+  if (byId('report-routine').checked) {
+    const tasks = state.tasks.map(task => [
+      task.name, task.hour,
+      !task.days || task.days.length === 7 ? 'Todos os dias' : task.days.map(day => weekdayNames[day]).join(', '),
+    ].filter(Boolean).join(' · '));
+    parts.push(['Rotina semanal', tasks.join('\n') || 'Nenhum cuidado registrado.']);
+  }
+  if (byId('report-notes').checked) {
+    const entries = state.notes.map(note => ({ note, day: noteDay(note) }))
+      .filter(({ day }) => (!from || day >= from) && (!to || day <= to))
+      .sort((a, b) => b.day.localeCompare(a.day))
+      .map(({ note, day }) => [
+        formatDay(day) + ' · ' + (note.condition || 'Anotação'),
+        noteDetails({ ...note, occurred: '' }),
+      ].join('\n'));
+    const period = [from && 'De ' + formatDay(from), to && 'Até ' + formatDay(to)].filter(Boolean).join(' · ');
+    parts.push(['Diário de saúde' + (period ? ' · ' + period : ''), entries.join('\n\n') || 'Nenhuma anotação no período escolhido.']);
+  }
+  if (!parts.length) {
+    byId('report-status').textContent = 'Informe um assunto ou escolha o que incluir.';
+    return;
+  }
+
+  for (const [heading, content] of parts) {
+    reportContent.append(element('h3', heading), element('p', content));
+  }
+  reportText = ['Resumo para consulta · EntreDias', ...parts.map(part => part.join('\n'))].join('\n\n');
+  reportPreview.hidden = false;
+  reportPreview.focus();
+});
+
+byId('report-download').addEventListener('click', () => {
+  if (reportText) downloadText(reportText, 'entredias-resumo-consulta.txt');
+});
+byId('report-print').addEventListener('click', () => {
+  if (reportText) print();
+});
+
 for (const setting of settings) {
   byId(setting).addEventListener('change', event => {
     state[setting] = event.currentTarget.checked;
@@ -768,6 +848,9 @@ for (const setting of settings) {
 
 byId('erase').addEventListener('click', () => {
   if (!confirm('Apagar a rotina, o plano, os registros, as preferências e a conversa aberta?')) return;
+  clearReport();
+  reportForm.reset();
+  byId('report-period').hidden = true;
   state = emptyState();
   context = null;
   lastAnswer = '';

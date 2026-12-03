@@ -122,12 +122,16 @@
       <label for="note-impact">Como isso afetou seu dia? (opcional)</label><textarea id="note-impact" maxlength="800" rows="2"></textarea>
       <div class="prompts"><button class="button" id="diary-submit">Salvar anotação</button><button type="button" id="diary-cancel" hidden>Cancelar edição</button></div>
     </form>
-    <div class="row spread"><h2>Meus registros</h2><button type="button" id="download" disabled>Baixar registros (.txt)</button></div>
+    <div class="row spread">
+      <h2>Meus registros</h2>
+      <div class="entry-actions"><a class="button secondary" href="#resumo">Montar resumo para consulta</a><button type="button" id="download" disabled>Baixar registros (.txt)</button></div>
+    </div>
     <ul class="entries" id="notes"></ul>
   </section>
   <section id="consulta" class="view" hidden>
     <h1>Meu plano de cuidado</h1>
     <p>Reúna o que foi combinado com a equipe de saúde e o que você quer levar para o próximo atendimento.</p>
+    <p><a href="#resumo">Montar resumo para consulta</a></p>
     <form id="plan-form" class="panel">
       <label for="care-topic">Que tipo de ajuda você quer organizar?</label>
       <select id="care-topic"><option value="geral">Cuidado geral</option><option value="estomia">Ileostomia ou outra estomia</option><option value="rara">Doença rara</option><option value="imune">Imunidade</option><option value="mental">Saúde mental</option><option value="acesso">Acessibilidade</option></select>
@@ -157,6 +161,36 @@
       <h2 id="plan-preview-title">Resumo do seu plano</h2>
       <p id="plan-summary"></p>
     </section>
+  </section>
+  <section id="resumo" class="view" hidden>
+    <h1>Resumo para consulta</h1>
+    <p>Reúna os registros que você quer levar para a equipe. Confira a prévia antes de baixar ou imprimir.</p>
+    <form id="report-form" class="panel">
+      <label for="report-purpose">Assunto principal da consulta (opcional)</label>
+      <input id="report-purpose" maxlength="240" placeholder="Ex. Rever como a rotina mudou desde o último atendimento">
+      <fieldset class="report-options">
+        <legend>O que incluir</legend>
+        <label><input type="checkbox" id="report-plan"> Plano de cuidado registrado</label>
+        <label><input type="checkbox" id="report-routine"> Cuidados da rotina semanal</label>
+        <label><input type="checkbox" id="report-notes" aria-controls="report-period"> Anotações do diário</label>
+      </fieldset>
+      <fieldset id="report-period" class="report-options" hidden>
+        <legend>Período do diário</legend>
+        <label for="report-start">De (opcional)</label><input id="report-start" type="date">
+        <label for="report-end">Até (opcional)</label><input id="report-end" type="date">
+        <p>Deixe as datas em branco para incluir todas as anotações.</p>
+      </fieldset>
+      <button class="button">Gerar prévia</button>
+      <p id="report-status" role="status"></p>
+    </form>
+    <article id="report-preview" class="panel guidance" hidden tabindex="-1" aria-labelledby="report-title">
+      <h2 id="report-title">Resumo para minha consulta</h2>
+      <div id="report-content"></div>
+      <div class="entry-actions report-actions">
+        <button type="button" id="report-download">Baixar resumo (.txt)</button>
+        <button type="button" id="report-print">Imprimir ou salvar como PDF</button>
+      </div>
+    </article>
   </section>
   <section id="biblioteca" class="view" hidden>
     <h1>Biblioteca de saúde</h1>

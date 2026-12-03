@@ -18,6 +18,7 @@ O projeto pertence a **Luiz Otavio Valenzi Sousa**.
 | Rotina semanal | Adicionar e editar cuidados, escolher dias e horários opcionais, marcar o que foi feito e consultar as orientações registradas pela equipe. A conclusão vale para a data local. Os horários aparecem na tela e não disparam notificações. |
 | Diário de saúde | Registrar o que aconteceu, em que data, como você se sentiu e como isso afetou seu dia. Permite editar, excluir e baixar os registros em texto. |
 | Plano de cuidado | Reunir objetivos, contatos, orientações, perguntas para consulta, preferências de apoio e próximos passos. Oferece perguntas por tema, prévia e download do plano salvo. |
+| Resumo para consulta | Escolher o plano, os cuidados semanais e as anotações de um período. Conferir a prévia e baixar em texto, imprimir ou salvar como PDF pelo navegador. |
 | Assistente | Escolher um assunto por botão ou escrever livremente. O assistente ajuda a organizar uma rotina, preparar uma consulta e localizar referências. Usa regras próprias em português, sem API de IA externa. |
 | Biblioteca de saúde | Buscar condições, protocolos do SUS, especialidades, fichas de tratamentos e referências internacionais. |
 
