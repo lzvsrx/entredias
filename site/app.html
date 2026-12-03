@@ -70,7 +70,7 @@
       <div class="cards">
         <a href="#rotina" class="card"><span class="tile" aria-hidden="true">☑</span><h3>Minha rotina</h3><p>Organize os cuidados que fazem parte do seu dia.</p></a>
         <a href="#diario" class="card"><span class="tile purple" aria-hidden="true">▤</span><h3>Diário de saúde</h3><p>Anote mudanças e leve seu relato à consulta.</p></a>
-        <a href="#consulta" class="card"><span class="tile peach" aria-hidden="true">◇</span><h3>Meu plano de cuidado</h3><p>Guarde as orientações da equipe e prepare o próximo atendimento.</p></a>
+        <a href="#consulta" class="card"><span class="tile peach" aria-hidden="true">◇</span><h3>Meu plano de cuidado</h3><p>Reúna orientações, medicamentos em uso e informações para o próximo atendimento.</p></a>
         <a href="#biblioteca" class="card"><span class="tile" aria-hidden="true">▥</span><h3>Biblioteca de saúde</h3><p>Pesquise condições, tratamentos e fontes oficiais.</p></a>
       </div>
     </section>
@@ -160,6 +160,16 @@
       <input id="care-next" maxlength="240" placeholder="Ex. Confirmar a data de retorno">
       <label for="care-review">Data para rever o plano (opcional)</label>
       <input id="care-review" type="date">
+      <fieldset>
+        <legend>Ficha de saúde para atendimentos</legend>
+        <p>Preencha o que for útil para você. Use a lista da sua equipe para conferir os medicamentos.</p>
+        <label for="care-medications">Medicamentos em uso</label>
+        <textarea id="care-medications" maxlength="2400" rows="3" placeholder="Se souber, inclua nome, dose e horário conforme a orientação recebida."></textarea>
+        <label for="care-allergies">Alergias ou reações conhecidas</label>
+        <textarea id="care-allergies" maxlength="1200" rows="2" placeholder="Se souber, inclua o que causou a reação e o que aconteceu."></textarea>
+        <label for="care-contact">Pessoa de confiança e telefone</label>
+        <input id="care-contact" maxlength="240">
+      </fieldset>
       <div class="prompts">
         <button class="button">Salvar plano</button>
         <button type="button" id="preview-plan">Ver resumo</button>
@@ -180,6 +190,7 @@
       <fieldset class="report-options">
         <legend>O que incluir</legend>
         <label><input type="checkbox" id="report-plan"> Plano de cuidado registrado</label>
+        <label><input type="checkbox" id="report-health-card"> Ficha de saúde (medicamentos, alergias e contato)</label>
         <label><input type="checkbox" id="report-routine"> Cuidados da rotina semanal</label>
         <label><input type="checkbox" id="report-notes" aria-controls="report-period"> Anotações do diário</label>
       </fieldset>

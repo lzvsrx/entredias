@@ -5,6 +5,8 @@ import { sourceInstitution } from './health-sources.mjs';
 const byId = id => document.getElementById(id);
 const key = 'entredias-v1';
 const planFields = ['care-topic', 'care-goal', 'care-team', 'care-instructions', 'care-questions', 'care-access', 'care-next', 'care-review'];
+const healthCardFields = ['care-medications', 'care-allergies', 'care-contact'];
+const allCareFields = [...planFields, ...healthCardFields];
 const settings = ['large', 'contrast', 'extra-spacing', 'simple'];
 const weekdayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const dayInputs = [...byId('task-days').querySelectorAll('input')];
@@ -775,21 +777,25 @@ byId('care-topic').addEventListener('change', renderGuide);
 byId('plan-guide-button').addEventListener('click', () => openGuide(byId('plan-guide').hidden));
 
 function readPlan() {
-  return Object.fromEntries(planFields.map(field => [field, byId(field).value.trim()]));
+  return Object.fromEntries(allCareFields.map(field => [field, byId(field).value.trim()]));
 }
 
-function planSummary(plan) {
-  const fields = planFields.filter(field => field !== 'care-topic' && plan[field]);
-  if (!fields.length) return '';
-  const topic = [...byId('care-topic').options].find(option => option.value === plan['care-topic']);
-  return [topic?.text, ...fields.map(field => {
+function formatCareFields(plan, fields) {
+  return fields.filter(field => field !== 'care-topic' && plan[field]).map(field => {
     const label = byId(field).labels[0].textContent;
     return label + '\n' + (field === 'care-review' ? formatDay(plan[field]) : plan[field]);
-  })].filter(Boolean).join('\n\n');
+  }).join('\n\n');
+}
+
+function planSummary(plan, includeHealthCard = true) {
+  const details = formatCareFields(plan, planFields);
+  const topic = [...byId('care-topic').options].find(option => option.value === plan['care-topic']);
+  const card = includeHealthCard ? formatCareFields(plan, healthCardFields) : '';
+  return [details && topic?.text, details, card && 'Ficha de saúde\n\n' + card].filter(Boolean).join('\n\n');
 }
 
 function renderPlan() {
-  for (const field of planFields) byId(field).value = state.plan?.[field] ?? (field === 'care-topic' ? 'geral' : '');
+  for (const field of allCareFields) byId(field).value = state.plan?.[field] ?? (field === 'care-topic' ? 'geral' : '');
   byId('export-plan').disabled = !planSummary(state.plan ?? {});
   byId('plan-preview').hidden = true;
   renderGuide();
@@ -851,7 +857,11 @@ reportForm.addEventListener('submit', event => {
   }
   if (purpose) parts.push(['Assunto da consulta', purpose]);
   if (byId('report-plan').checked) {
-    parts.push(['Plano de cuidado', planSummary(state.plan ?? {}) || 'Nenhum plano registrado.']);
+    parts.push(['Plano de cuidado', planSummary(state.plan ?? {}, false) || 'Nenhum plano registrado.']);
+  }
+  if (byId('report-health-card').checked) {
+    const card = formatCareFields(state.plan ?? {}, healthCardFields);
+    parts.push(['Ficha de saúde', card || 'Nenhuma informação registrada na ficha.']);
   }
   if (byId('report-routine').checked) {
     const tasks = state.tasks.map(task => [
