@@ -1,8 +1,14 @@
 import { respond } from './assistant.mjs';
+import { careSources, guides } from './care-guide.mjs';
 
 const byId = id => document.getElementById(id);
 const key = 'entredias-v1';
-const planFields = ['care-team', 'care-instructions', 'care-questions', 'care-access'];
+const planFields = ['care-topic', 'care-goal', 'care-team', 'care-instructions', 'care-questions', 'care-access', 'care-next', 'care-review'];
+const settings = ['large', 'contrast', 'extra-spacing', 'simple'];
+const weekdayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const dayInputs = [...byId('task-days').querySelectorAll('input')];
+let editingTask = null;
+let editingNote = null;
 const emptyState = () => ({ tasks: [], notes: [], plan: {}, large: false, contrast: false });
 const sections = {
   inicio: 'Visão geral', assistente: 'Assistente', rotina: 'Minha rotina',
@@ -52,6 +58,7 @@ const libraryNames = {
   protocol: 'Protocolo do SUS',
   specialty: 'Especialidade médica',
   area: 'Área de atuação médica',
+  guide: 'Guia de saúde ou serviço',
 };
 const normalizeSearch = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 let libraryIndex;
@@ -86,7 +93,7 @@ async function searchLibrary() {
     byId('library-count').textContent = 'Carregando a biblioteca…';
     try {
       const { entries } = await import('./library-data.mjs');
-      libraryIndex = entries.map(entry => ({
+      libraryIndex = [...careSources, ...entries].map(entry => ({
         ...entry,
         index: normalizeSearch(entry.title + ' ' + entry.terms),
       }));
@@ -143,41 +150,78 @@ function showSection(moveFocus = false) {
   }
 }
 
+function tasksForToday() {
+  const weekday = new Date().getDay();
+  return state.tasks.filter(task => !task.days || task.days.includes(weekday));
+}
+
+function editButton(label, edit) {
+  const button = element('button', 'Editar');
+  button.type = 'button';
+  button.setAttribute('aria-label', label);
+  button.addEventListener('click', edit);
+  return button;
+}
+
 function renderTasks() {
   const list = byId('tasks');
+  const others = byId('other-tasks');
   list.replaceChildren();
+  others.replaceChildren();
+  const today = new Set(tasksForToday());
   const sorted = [...state.tasks].sort((a, b) => (a.hour || '24:00').localeCompare(b.hour || '24:00'));
   for (const task of sorted) {
     const row = element('li', '');
     row.className = 'row spread';
     const label = element('label', '');
-    const done = document.createElement('input');
-    done.type = 'checkbox';
-    done.checked = task.completedOn === currentDay;
-    done.addEventListener('change', () => {
-      task.completedOn = done.checked ? currentDay : null;
-      save(done.checked ? 'Cuidado concluído hoje.' : 'Cuidado reaberto.');
-      renderOverview();
-    });
-    label.append(done, document.createTextNode(task.hour ? task.hour + ' · ' + task.name : task.name));
-    row.append(label, removeButton('Excluir ' + task.name, () => {
+    const shownToday = today.has(task);
+    if (shownToday) {
+      const done = document.createElement('input');
+      done.type = 'checkbox';
+      done.checked = task.completedOn === currentDay;
+      done.addEventListener('change', () => {
+        task.completedOn = done.checked ? currentDay : null;
+        save(done.checked ? 'Cuidado concluído hoje.' : 'Cuidado reaberto.');
+        renderOverview();
+      });
+      label.append(done);
+    }
+    const days = !task.days || task.days.length === 7 ? 'Todos os dias' : task.days.map(day => weekdayNames[day]).join(', ');
+    label.append(document.createTextNode([task.name, task.hour, shownToday ? '' : days].filter(Boolean).join(' · ')));
+    const actions = element('div', '');
+    actions.className = 'entry-actions';
+    actions.append(editButton('Editar ' + task.name, () => startTaskEdit(task)), removeButton('Excluir ' + task.name, () => {
+      if (editingTask === task) resetTaskForm();
       state.tasks = state.tasks.filter(item => item !== task);
       save('Cuidado excluído.');
       renderTasks();
       byId('task').focus();
     }));
-    list.append(row);
+    row.append(label, actions);
+    (shownToday ? list : others).append(row);
   }
-  if (!sorted.length) list.append(element('li', 'Sua lista está vazia. Adicione um cuidado acima.'));
+  if (!list.children.length) list.append(element('li', 'Nenhum cuidado programado para hoje.'));
+  if (!others.children.length) others.append(element('li', 'Nenhum cuidado exclusivo dos outros dias.'));
   renderOverview();
 }
 
 function renderOverview() {
-  const total = state.tasks.length;
-  const done = state.tasks.filter(task => task.completedOn === currentDay).length;
-  byId('overview').textContent = total
-    ? done + ' de ' + total + ' concluídos.'
-    : 'Adicione seu primeiro cuidado à rotina.';
+  const today = tasksForToday();
+  const done = today.filter(task => task.completedOn === currentDay).length;
+  byId('overview').textContent = today.length
+    ? done + ' de ' + today.length + ' concluídos.'
+    : 'Nenhum cuidado programado para hoje.';
+}
+
+const formatDay = value => value ? value.split('-').reverse().join('/') : '';
+
+function noteDetails(note) {
+  return [
+    note.occurred && 'Dia: ' + formatDay(note.occurred),
+    note.mood && 'Como me senti: ' + note.mood,
+    note.text,
+    note.impact && 'Como afetou meu dia: ' + note.impact,
+  ].filter(Boolean).join('\n');
 }
 
 function renderNotes() {
@@ -188,13 +232,18 @@ function renderNotes() {
     const title = element('h3', note.condition || 'Anotação');
     const time = element('time', new Date(note.date).toLocaleString('pt-BR'));
     time.dateTime = note.date;
-    row.append(title, time, element('p', note.text), removeButton('Excluir anotação de ' + time.textContent, () => {
-      if (!confirm('Excluir esta anotação?')) return;
-      state.notes = state.notes.filter(item => item !== note);
-      save('Anotação excluída.');
-      renderNotes();
-      byId('note').focus();
-    }));
+    const actions = element('div', '');
+    actions.className = 'entry-actions';
+    actions.append(editButton('Editar anotação de ' + time.textContent, () => startNoteEdit(note)),
+      removeButton('Excluir anotação de ' + time.textContent, () => {
+        if (!confirm('Excluir esta anotação?')) return;
+        if (editingNote === note) resetNoteForm();
+        state.notes = state.notes.filter(item => item !== note);
+        save('Anotação excluída.');
+        renderNotes();
+        byId('note').focus();
+      }));
+    row.append(title, time, element('p', noteDetails(note)), actions);
     list.append(row);
   }
   if (!state.notes.length) list.append(element('li', 'Suas anotações aparecerão aqui.'));
@@ -202,7 +251,7 @@ function renderNotes() {
 }
 
 function applySettings() {
-  for (const setting of ['large', 'contrast']) {
+  for (const setting of settings) {
     byId(setting).checked = Boolean(state[setting]);
     document.documentElement.classList.toggle(setting, Boolean(state[setting]));
   }
@@ -221,16 +270,21 @@ function updateDate() {
 function ask(message) {
   const question = message.trim();
   if (!question) return;
-  const result = respond(question, context);
+  const result = respond(question, context, Boolean(state.simple));
   context = result.context ?? null;
   lastAnswer = result.answer;
-  const user = element('p', question);
+  const user = element('p', 'Você: ' + question);
   user.className = 'question';
-  const reply = element('p', result.answer);
+  const reply = element('p', 'EntreDias: ' + result.answer);
   reply.className = 'reply';
   if (result.section || result.emergency) {
     const link = element('a', result.emergency ? 'Ligar para o SAMU 192' : 'Abrir ' + sections[result.section]);
     link.href = result.emergency ? 'tel:192' : '#' + result.section;
+    if (result.guide) link.addEventListener('click', () => {
+      byId('care-topic').value = result.guide;
+      renderGuide();
+      openGuide(true);
+    });
     reply.append(document.createElement('br'), link);
   }
   const log = byId('messages');
@@ -249,26 +303,80 @@ for (const prompt of document.querySelectorAll('[data-question]')) {
   prompt.addEventListener('click', () => ask(prompt.dataset.question));
 }
 
+function resetTaskForm() {
+  editingTask = null;
+  byId('routine-form').reset();
+  byId('routine-submit').textContent = 'Adicionar cuidado';
+  byId('routine-cancel').hidden = true;
+}
+
+function startTaskEdit(task) {
+  resetTaskForm();
+  editingTask = task;
+  byId('task').value = task.name;
+  byId('hour').value = task.hour;
+  for (const day of dayInputs) day.checked = !task.days || task.days.includes(Number(day.value));
+  byId('routine-submit').textContent = 'Salvar cuidado';
+  byId('routine-cancel').hidden = false;
+  byId('task').focus();
+}
+
+byId('routine-cancel').addEventListener('click', () => {
+  resetTaskForm();
+  byId('task').focus();
+});
+
 byId('routine-form').addEventListener('submit', event => {
   event.preventDefault();
   const name = byId('task').value.trim();
+  const days = dayInputs.filter(day => day.checked).map(day => Number(day.value));
   if (!name) { announce('Digite o nome do cuidado.'); return; }
-  state.tasks.push({ name, hour: byId('hour').value, completedOn: null });
-  save('Cuidado adicionado.');
-  event.currentTarget.reset();
+  if (!days.length) { announce('Escolha pelo menos um dia da semana.'); dayInputs[0].focus(); return; }
+  const fields = { name, hour: byId('hour').value, days };
+  if (editingTask) Object.assign(editingTask, fields);
+  else state.tasks.push({ ...fields, completedOn: null });
+  save(editingTask ? 'Cuidado atualizado.' : 'Cuidado adicionado.');
+  resetTaskForm();
   renderTasks();
   byId('task').focus();
 });
 
+const noteFields = { condition: 'condition', occurred: 'note-date', mood: 'note-mood', text: 'note', impact: 'note-impact' };
+
+function resetNoteForm() {
+  editingNote = null;
+  byId('diary-form').reset();
+  byId('diary-submit').textContent = 'Salvar anotação';
+  byId('diary-cancel').hidden = true;
+}
+
+function startNoteEdit(note) {
+  editingNote = note;
+  for (const [field, id] of Object.entries(noteFields)) byId(id).value = note[field] ?? '';
+  byId('diary-submit').textContent = 'Salvar alterações';
+  byId('diary-cancel').hidden = false;
+  byId('condition').focus();
+}
+
+byId('diary-cancel').addEventListener('click', () => {
+  resetNoteForm();
+  byId('condition').focus();
+});
+
 byId('diary-form').addEventListener('submit', event => {
   event.preventDefault();
-  const text = byId('note').value.trim();
-  if (!text) { announce('Digite sua anotação.'); return; }
-  state.notes.unshift({ text, condition: byId('condition').value.trim(), date: new Date().toISOString() });
+  const fields = Object.fromEntries(Object.entries(noteFields).map(([field, id]) => [field, byId(id).value.trim()]));
+  if (!fields.text && !fields.mood && !fields.impact) {
+    announce('Conte o que aconteceu, marque como se sentiu ou diga como isso afetou seu dia.');
+    byId('note-mood').focus();
+    return;
+  }
+  if (editingNote) Object.assign(editingNote, fields);
+  else state.notes.unshift({ ...fields, date: new Date().toISOString() });
   save('Anotação salva.');
-  event.currentTarget.reset();
+  resetNoteForm();
   renderNotes();
-  byId('note').focus();
+  byId('condition').focus();
 });
 
 function downloadText(content, filename) {
@@ -281,32 +389,72 @@ function downloadText(content, filename) {
 
 byId('download').addEventListener('click', () => {
   const content = state.notes.map(note => [
-    new Date(note.date).toLocaleString('pt-BR'), note.condition || 'Anotação', note.text,
+    new Date(note.date).toLocaleString('pt-BR'), note.condition || 'Anotação', noteDetails(note),
   ].join('\n')).join('\n\n');
   downloadText(content, 'entredias-diario.txt');
 });
 
+function renderGuide() {
+  const guide = guides[byId('care-topic').value] ?? guides.geral;
+  const list = element('ul', '');
+  for (const prompt of guide.prompts) list.append(element('li', prompt));
+  byId('plan-guide').replaceChildren(list);
+  if (guide.overview) byId('plan-guide').prepend(element('p', guide.overview));
+  if (guide.source) {
+    const link = element('a', guide.source[0]);
+    link.href = guide.source[1];
+    byId('plan-guide').append(link);
+  }
+}
+
+function openGuide(open) {
+  byId('plan-guide').hidden = !open;
+  byId('plan-guide-button').setAttribute('aria-expanded', String(open));
+}
+
+byId('care-topic').addEventListener('change', renderGuide);
+byId('plan-guide-button').addEventListener('click', () => openGuide(byId('plan-guide').hidden));
+
+function readPlan() {
+  return Object.fromEntries(planFields.map(field => [field, byId(field).value.trim()]));
+}
+
+function planSummary(plan) {
+  const fields = planFields.filter(field => field !== 'care-topic' && plan[field]);
+  if (!fields.length) return '';
+  const topic = [...byId('care-topic').options].find(option => option.value === plan['care-topic']);
+  return [topic?.text, ...fields.map(field => {
+    const label = byId(field).labels[0].textContent;
+    return label + '\n' + (field === 'care-review' ? formatDay(plan[field]) : plan[field]);
+  })].filter(Boolean).join('\n\n');
+}
+
 function renderPlan() {
-  for (const field of planFields) byId(field).value = state.plan?.[field] ?? '';
-  byId('export-plan').disabled = !planFields.some(field => state.plan?.[field]);
+  for (const field of planFields) byId(field).value = state.plan?.[field] ?? (field === 'care-topic' ? 'geral' : '');
+  byId('export-plan').disabled = !planSummary(state.plan ?? {});
+  byId('plan-preview').hidden = true;
+  renderGuide();
 }
 
 byId('plan-form').addEventListener('submit', event => {
   event.preventDefault();
-  state.plan = Object.fromEntries(planFields.map(field => [field, byId(field).value.trim()]));
+  state.plan = readPlan();
   renderPlan();
   save('Plano de cuidado salvo.');
 });
 
-byId('export-plan').addEventListener('click', () => {
-  const fields = planFields.filter(field => state.plan[field]).map(field => {
-    const label = byId(field).labels[0].textContent;
-    return label + '\n' + state.plan[field];
-  });
-  downloadText(['Meu plano de cuidado', ...fields].join('\n\n'), 'entredias-plano.txt');
+byId('preview-plan').addEventListener('click', () => {
+  byId('plan-summary').textContent = planSummary(readPlan()) || 'Preencha pelo menos um campo para montar seu resumo.';
+  byId('plan-preview').hidden = false;
+  byId('plan-preview').focus();
 });
 
-for (const setting of ['large', 'contrast']) {
+byId('export-plan').addEventListener('click', () => {
+  const summary = planSummary(state.plan ?? {});
+  if (summary) downloadText('Meu plano de cuidado\n\n' + summary, 'entredias-plano.txt');
+});
+
+for (const setting of settings) {
   byId(setting).addEventListener('change', event => {
     state[setting] = event.currentTarget.checked;
     applySettings();
@@ -324,8 +472,9 @@ byId('erase').addEventListener('click', () => {
   byId('messages').firstChild.className = 'reply';
   byId('read').hidden = true;
   byId('question').value = '';
-  byId('routine-form').reset();
-  byId('diary-form').reset();
+  resetTaskForm();
+  resetNoteForm();
+  openGuide(false);
   applySettings();
   renderTasks();
   renderNotes();
@@ -339,19 +488,41 @@ byId('erase').addEventListener('click', () => {
 });
 
 if ('speechSynthesis' in window) {
+  const stop = () => {
+    speechSynthesis.cancel();
+    byId('stop-voice').hidden = true;
+  };
+  const speak = text => {
+    if (!speechVoice || !text) return;
+    stop();
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.voice = speechVoice;
+    speech.lang = speechVoice.lang;
+    speech.onend = speech.onerror = () => { byId('stop-voice').hidden = true; };
+    byId('stop-voice').hidden = false;
+    speechSynthesis.speak(speech);
+  };
   const refreshVoice = () => {
     speechVoice = speechSynthesis.getVoices().find(voice => voice.localService && /^pt(?:-|$)/i.test(voice.lang));
     byId('read').hidden = !speechVoice || !lastAnswer;
+    byId('listen-page').hidden = !speechVoice;
+    byId('voice-availability').textContent = speechVoice
+      ? 'Use Ouvir esta página para escutar o conteúdo visível. O áudio só começa quando você pede.'
+      : 'Para ouvir, instale ou habilite uma voz em português no seu aparelho.';
   };
   refreshVoice();
   speechSynthesis.addEventListener('voiceschanged', refreshVoice);
-  byId('read').addEventListener('click', () => {
-    const speech = new SpeechSynthesisUtterance(lastAnswer);
-    speech.voice = speechVoice;
-    speech.lang = speechVoice.lang;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(speech);
+  byId('read').addEventListener('click', () => speak(lastAnswer));
+  byId('listen-page').addEventListener('click', () => {
+    const view = document.querySelector('.view:not([hidden])');
+    // innerText follows visible content without reading typed form values.
+    speak(view.innerText);
   });
+  byId('stop-voice').addEventListener('click', () => {
+    stop();
+    byId('listen-page').focus();
+  });
+  addEventListener('hashchange', stop);
 }
 
 addEventListener('hashchange', () => {

@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Assistente de rotina acessível para organizar cuidados, registros e consultas.">
 <title>EntreDias | Seu espaço de cuidado</title>
@@ -24,7 +26,16 @@
   <div class="side-foot"><strong>Precisa de socorro?</strong><br><a href="tel:192">SAMU 192 · Brasil</a><br><a href="https://www.gov.br/saude/pt-br/composicao/saes/samu-192/">Sobre o SAMU</a></div>
 </aside>
 <main id="main" tabindex="-1">
-  <header class="top"><span>Meu espaço de cuidado</span><time id="today"></time></header>
+  <noscript><p>Ative o JavaScript para usar os formulários e o assistente do EntreDias.</p></noscript>
+  <header class="top">
+    <time id="today"></time>
+    <div class="reading-tools" aria-label="Opções de leitura">
+      <button type="button" id="listen-page" hidden>Ouvir esta página</button>
+      <button type="button" id="stop-voice" hidden>Parar áudio</button>
+      <a href="#acessibilidade">Ajustar leitura</a>
+    </div>
+  </header>
+  <div id="status" role="status"></div>
   <section id="inicio" class="view">
     <div class="hero">
       <div class="hero-text"><h1>Cuidado no<br> seu <em>ritmo.</em></h1>
@@ -52,6 +63,9 @@
         <button type="button" data-question="Tenho uma doença rara">Doenças raras</button>
         <button type="button" data-question="Quero apoio de acessibilidade">Apoio à deficiência</button>
         <button type="button" data-question="Quero preparar uma consulta">Preparar consulta</button>
+        <button type="button" data-question="Quero registrar como foi meu dia">Contar como foi meu dia</button>
+        <button type="button" data-question="Quero apoio para saúde mental">Saúde mental</button>
+        <button type="button" data-question="Tenho dúvidas sobre imunidade">Imunidade</button>
       </div>
       <form id="chat-form"><label for="question">Sua mensagem</label><div class="row"><input id="question" name="question" required maxlength="600" placeholder="Ex. Quero organizar minha rotina"><button class="button">Enviar</button></div></form>
       <button type="button" id="read" hidden>Ler última resposta em voz alta</button>
@@ -59,12 +73,34 @@
   </section>
   <section id="rotina" class="view" hidden>
     <h1>Minha rotina</h1><p>Crie uma lista diária com cuidados combinados com sua equipe. Os horários ficam visíveis nesta página.</p>
-    <form id="routine-form" class="panel"><label for="task">Cuidado</label><input id="task" required maxlength="120" placeholder="Ex. Conferir meus materiais"><label for="hour">Horário (opcional)</label><input id="hour" type="time"><button class="button">Adicionar cuidado</button></form>
+    <form id="routine-form" class="panel">
+      <label for="task">O que você precisa fazer?</label><input id="task" required maxlength="120" placeholder="Ex. Conferir meus materiais">
+      <label for="hour">Horário (opcional)</label><input id="hour" type="time">
+      <fieldset id="task-days"><legend>Dias da semana</legend>
+        <label><input type="checkbox" value="1" checked> Seg</label>
+        <label><input type="checkbox" value="2" checked> Ter</label>
+        <label><input type="checkbox" value="3" checked> Qua</label>
+        <label><input type="checkbox" value="4" checked> Qui</label>
+        <label><input type="checkbox" value="5" checked> Sex</label>
+        <label><input type="checkbox" value="6" checked> Sáb</label>
+        <label><input type="checkbox" value="0" checked> Dom</label>
+      </fieldset>
+      <div class="prompts"><button class="button" id="routine-submit">Adicionar cuidado</button><button type="button" id="routine-cancel" hidden>Cancelar edição</button></div>
+    </form>
     <h2>Lista de hoje</h2><ul class="entries" id="tasks"></ul>
+    <details><summary>Cuidados dos outros dias</summary><ul class="entries" id="other-tasks"></ul></details>
   </section>
   <section id="diario" class="view" hidden>
     <h1>Diário de saúde</h1><p>Registre o que mudou, quando começou e como isso afetou seu dia.</p>
-    <form id="diary-form" class="panel"><label for="condition">Condição ou assunto (opcional)</label><input id="condition" maxlength="120" placeholder="Ex. Ileostomia, mobilidade ou energia"><label for="note">Sua anotação</label><textarea id="note" required maxlength="2000" rows="4"></textarea><button class="button">Salvar anotação</button></form>
+    <form id="diary-form" class="panel">
+      <label for="condition">Assunto (opcional)</label><input id="condition" maxlength="120" placeholder="Ex. Bolsa, sono ou mobilidade">
+      <label for="note-date">Em que dia isso aconteceu? (opcional)</label><input id="note-date" type="date">
+      <label for="note-mood">Como você se sentiu? (opcional)</label>
+      <select id="note-mood"><option value="">Prefiro não marcar</option><option>Bem</option><option>Mais ou menos</option><option>Mal</option><option>Muito mal</option></select>
+      <label for="note">O que aconteceu?</label><textarea id="note" maxlength="2000" rows="4" placeholder="Ex. Quando começou? O que mudou desde então?"></textarea>
+      <label for="note-impact">Como isso afetou seu dia? (opcional)</label><textarea id="note-impact" maxlength="800" rows="2"></textarea>
+      <div class="prompts"><button class="button" id="diary-submit">Salvar anotação</button><button type="button" id="diary-cancel" hidden>Cancelar edição</button></div>
+    </form>
     <div class="row spread"><h2>Meus registros</h2><button type="button" id="download" disabled>Baixar registros (.txt)</button></div>
     <ul class="entries" id="notes"></ul>
   </section>
@@ -72,6 +108,12 @@
     <h1>Meu plano de cuidado</h1>
     <p>Reúna o que foi combinado com a equipe de saúde e o que você quer levar para o próximo atendimento.</p>
     <form id="plan-form" class="panel">
+      <label for="care-topic">Que tipo de ajuda você quer organizar?</label>
+      <select id="care-topic"><option value="geral">Cuidado geral</option><option value="estomia">Ileostomia ou outra estomia</option><option value="rara">Doença rara</option><option value="imune">Imunidade</option><option value="mental">Saúde mental</option><option value="acesso">Acessibilidade</option></select>
+      <button type="button" id="plan-guide-button" aria-controls="plan-guide" aria-expanded="false">Ver perguntas para montar meu plano</button>
+      <div id="plan-guide" class="guidance" hidden></div>
+      <label for="care-goal">O que é mais importante para você agora?</label>
+      <input id="care-goal" maxlength="180" placeholder="Ex. Organizar os cuidados antes de sair de casa">
       <label for="care-team">Equipe ou contato de referência</label>
       <input id="care-team" maxlength="180" placeholder="Ex. Ambulatório de estomias">
       <label for="care-instructions">Orientações recebidas da equipe</label>
@@ -80,11 +122,20 @@
       <textarea id="care-questions" maxlength="2400" rows="4"></textarea>
       <label for="care-access">Como prefiro receber apoio</label>
       <textarea id="care-access" maxlength="1200" rows="3" placeholder="Ex. Preciso de instruções por escrito e de tempo para responder."></textarea>
+      <label for="care-next">Próximo passo combinado com a equipe</label>
+      <input id="care-next" maxlength="240" placeholder="Ex. Confirmar a data de retorno">
+      <label for="care-review">Data para rever o plano (opcional)</label>
+      <input id="care-review" type="date">
       <div class="prompts">
         <button class="button">Salvar plano</button>
+        <button type="button" id="preview-plan">Ver resumo</button>
         <button type="button" id="export-plan" disabled>Baixar plano salvo (.txt)</button>
       </div>
     </form>
+    <section id="plan-preview" class="panel guidance" hidden tabindex="-1" aria-labelledby="plan-preview-title">
+      <h2 id="plan-preview-title">Resumo do seu plano</h2>
+      <p id="plan-summary"></p>
+    </section>
   </section>
   <section id="biblioteca" class="view" hidden>
     <h1>Biblioteca de saúde</h1>
@@ -99,6 +150,7 @@
         <option value="protocol">Protocolos de diagnóstico e tratamento</option>
         <option value="specialty">Especialidades médicas</option>
         <option value="area">Áreas de atuação médica</option>
+        <option value="guide">Guias de saúde e serviços</option>
       </select>
       <button class="button">Buscar</button>
     </form>
@@ -122,12 +174,15 @@
     <div class="panel settings">
       <label><input type="checkbox" id="large"> Usar texto maior</label>
       <label><input type="checkbox" id="contrast"> Usar alto contraste</label>
-      <p>O assistente oferece leitura em voz alta quando o navegador disponibiliza uma voz local em português.</p>
+      <label><input type="checkbox" id="extra-spacing"> Aumentar espaço entre letras e linhas</label>
+      <label><input type="checkbox" id="simple"> Usar tela simples e respostas curtas</label>
+      <p>Use Tab e Shift + Tab para navegar pelo teclado e Enter para abrir links. Todas as respostas aparecem em texto, mesmo quando você escolhe ouvir.</p>
+      <p id="voice-availability">O botão de áudio aparece quando há uma voz local em português neste aparelho.</p>
+      <p>Você pode anotar que prefere Libras, comunicação por escrito ou outro apoio em <a href="#consulta">Meu plano de cuidado</a>.</p>
     </div>
     <h2>Privacidade</h2><div class="panel"><p>Sua lista, seu plano e seu diário ficam salvos neste navegador, sem conta. A conversa fica apenas na página aberta. Quem usa o mesmo perfil do navegador pode abrir os registros.</p><button type="button" id="erase">Apagar meus dados deste navegador</button></div>
   </section>
   <footer>EntreDias · Apoio à rotina de cuidado</footer>
-  <div id="status" role="status"></div>
 </main>
 </body>
 </html>

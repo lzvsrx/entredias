@@ -1,12 +1,28 @@
 const topics = [
   {
+    match: /\b(imunidade|imunologic[ao]|imunossuprim\w*|imunodeficien\w*|autoimune|crie)\b/,
+    answer: 'A imunidade pode ser afetada por condições e tratamentos diferentes. Guarde as orientações da sua equipe, anote mudanças para relatar e pergunte quais cuidados e vacinas se aplicam ao seu caso. O plano tem perguntas para ajudar a preparar essa conversa e a fonte do Ministério da Saúde sobre vacinação para grupos especiais.',
+    brief: 'Anote o que sua equipe já orientou. Pergunte quais cuidados e vacinas são para você.',
+    section: 'consulta',
+    guide: 'imune',
+  },
+  {
+    match: /\b(saude mental|psiquiatr\w*|ansiedade|depressao|bipolar\w*|esquizofrenia|panico|caps|psicolog\w*)\b/,
+    answer: 'Se quiser, anote como você tem se sentido, como está o sono e o que mudou na rotina. No plano, registre quem acompanha você e quem procurar entre consultas. No SUS, a UBS e os CAPS fazem parte da rede de cuidado em saúde mental.',
+    brief: 'Anote como você se sente. No plano, guarde quem pode ajudar. Você também pode perguntar na UBS sobre o cuidado em saúde mental.',
+    section: 'consulta',
+    guide: 'mental',
+  },
+  {
     match: /\b(ileostomia|iliostomia|estomia|ostomia|estoma|bolsa coletora)\b/,
     answer: 'Para organizar sua rotina com a ileostomia, anote os materiais que sua equipe indicou e quando precisa repor cada item. No diário, registre mudanças na bolsa, no efluente ou na pele ao redor do estoma para relatar à equipe.\n\nNa consulta, pergunte quais mudanças exigem contato e com quem falar fora do horário. Se algo mudou e preocupa você agora, procure orientação da equipe que acompanha sua estomia.',
+    brief: 'Anote mudanças na bolsa ou na pele. Veja com a equipe quais materiais usar e onde buscar mais.',
     section: 'diario',
   },
   {
     match: /\b(rar[ao]s?|genetic[ao]s?)\b/,
     answer: 'Monte uma linha do tempo com os primeiros sintomas, exames, consultas e mudanças no dia a dia. Se você já tem diagnóstico, anote o nome conforme consta no laudo.\n\nPara a próxima consulta, leve suas duas dúvidas mais importantes e pergunte quem coordena o acompanhamento entre especialidades.',
+    brief: 'Anote quando tudo começou. Leve os exames e as dúvidas para a consulta.',
     section: 'diario',
   },
   {
@@ -45,15 +61,15 @@ const topics = [
     section: 'rotina',
   },
   {
-    match: /\b(diario|anotar|registro|registrar|sintomas?|relato|mudanca)\b/,
+    match: /\b(diario|anotar|registro|registrar|como foi meu dia|sintomas?|relato|mudanca)\b/,
     answer: 'No seu diário, escreva o que aconteceu, quando começou e como afetou sua rotina. Você pode baixar os registros para levar à próxima consulta. Se o sintoma é novo, está piorando ou preocupa você, entre em contato com sua equipe de saúde.',
     section: 'diario',
   },
 ];
 
-export function respond(message, context = null) {
+export function respond(message, context = null, simple = false) {
   const query = message.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-  if (/\b(emergencia|urgencia|192|dor no peito|falta de ar|sem ar|nao consigo respirar|desmaio|desmaiou|convulsao|perda de consciencia|sangramento intenso)\b/.test(query)) {
+  if (/\b(emergencia|urgencia|192|dor no peito|falta de ar|sem ar|nao consigo respirar|desmaio|desmaiou|convulsao|perda de consciencia|sangramento intenso|quero morrer|quero me matar|vou me matar|me machucar|suicidio|tentei me matar)\b/.test(query)) {
     return { answer: 'Se há uma emergência acontecendo agora, acione o SAMU pelo 192 no Brasil. Em outro país, use o número local de emergência. Siga as instruções do serviço de emergência.', emergency: true };
   }
   if (/\b(doses?|dosagem|quantos mg|posologia|prescricao|diagnosticar|diagnostico|que doenca|o que eu tenho|remedios?|medicamentos?|tomar|suspender|parar de|cura|tratar|tratamento|posso comer|o que comer)\b/.test(query)) {
@@ -63,9 +79,12 @@ export function respond(message, context = null) {
     return { answer: 'Na Biblioteca de saúde, você pode pesquisar especialidades e áreas de atuação reconhecidas pelo CFM, além de doenças e protocolos do SUS.', section: 'biblioteca' };
   }
   const topic = topics.find(item => item.match.test(query));
-  if (topic) return { ...topic, context: topics.indexOf(topic) };
-  if (context !== null && /\b(como|exemplo|mais|o que)\b/.test(query)) {
-    return { ...topics[context], context };
+  const selected = topic ?? (/\b(como|exemplo|mais|o que)\b/.test(query) ? topics[context] : null);
+  if (selected) {
+    const answer = simple ? selected.brief ?? selected.answer.split(/(?<=\.)\s/, 2).join(' ') : selected.answer;
+    return { ...selected, answer, context: topics.indexOf(selected) };
   }
-  return { answer: 'Posso ajudar com rotina, registros de saúde, preparação de consultas e necessidades de acessibilidade. Qual atividade você quer organizar hoje?' };
+  return { answer: simple
+    ? 'O que você quer fazer? Escolha um dos botões abaixo da conversa.'
+    : 'Posso ajudar com a rotina, o diário ou a próxima consulta. Escolha um dos botões abaixo ou me diga o que você deseja fazer.' };
 }

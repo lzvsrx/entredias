@@ -148,3 +148,27 @@ footer { color: var(--muted); margin-top: 1.6rem; font-size: .875rem; }
   padding: .5rem;
 }
 .source-links { padding-inline-start: 1.3rem; margin: 0; line-height: 1.75; }
+
+.reading-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.reading-tools a { padding-block: .55rem; }
+html.extra-spacing { line-height: 1.7; letter-spacing: .035em; word-spacing: .08em; }
+.extra-spacing p { line-height: 1.8; }
+.extra-spacing h1, .extra-spacing h2 { letter-spacing: 0; }
+h1, h2, h3 { overflow-wrap: anywhere; }
+.simple .hero { grid-template-columns: 1fr; min-height: 0; }
+.simple .hero-art { display: none; }
+.simple .hero h1 { font-size: clamp(2.3rem, 5vw, 3.75rem); }
+.simple .cards { grid-template-columns: 1fr; }
+.guidance { margin-block: .7rem; }
+#plan-summary { white-space: pre-wrap; overflow-wrap: anywhere; }
+#plan-guide { border-inline-start: .25rem solid var(--accent); padding-inline-start: .8rem; }
+fieldset { min-width: 0; border: 1px solid var(--line); border-radius: .55rem; padding: .65rem; }
+#task-days label { display: inline-flex; align-items: center; min-height: 2.75rem; gap: .25rem; padding-inline: .35rem; }
+#note-mood, #care-topic { width: 100%; min-height: 2.75rem; padding: .5rem; color: var(--ink); background: var(--paper); border-radius: .55rem; border: 1px solid var(--line); font: inherit; }
+summary { cursor: pointer; padding-block: .65rem; }
+.entries button { max-width: 100%; }
+.entry-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+@media (forced-colors: active) {
+  .hero-art, .tile { display: none; }
+  .hero, .card, .button { border: 1px solid CanvasText; }
+}

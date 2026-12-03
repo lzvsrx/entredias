@@ -34,3 +34,15 @@ Compartilhe o endereço do GitHub Pages e use dados fictícios durante os testes
 O índice local reúne 177 temas e condições, incluindo o glossário Saúde de A a Z do Ministério da Saúde, e 141 referências da lista de Protocolos Clínicos e Diretrizes Terapêuticas da Conitec. A busca também inclui as 55 especialidades e as 64 áreas de atuação das listas A e B da Resolução CFM nº 2.472/2026. Os dados foram consultados em 3 de dezembro de 2026. A busca funciona no navegador. Os links abrem os documentos originais, que podem receber atualizações.
 
 A CID da OMS e o catálogo Orphanet ampliam a consulta além do índice local. Os protocolos descrevem o cuidado previsto para as condições que cobrem. A biblioteca não define qual tratamento ou especialista é indicado para uma pessoa.
+
+## Acessibilidade e registros
+
+Use **Ajustar leitura** para ativar alto contraste, texto maior, espaçamento e tela simples com respostas mais curtas. As funções principais podem ser usadas pelo teclado. Quando o aparelho oferece voz local em português, o site mostra os controles para ouvir a tela ou a resposta e interromper o áudio. As respostas continuam disponíveis em texto. Para pedir comunicação por Libras ou outro apoio, anote a preferência no plano.
+
+A rotina permite escolher dias da semana e editar o cuidado. O diário permite registrar data, como você se sentiu e impacto na rotina, com edição e exportação em texto. O plano reúne objetivos do usuário e cuidados combinados com a equipe. Ele oferece perguntas por tema, prévia antes de salvar e exportação do plano salvo. Essas funções servem para registrar e organizar informações, sem definir um tratamento individual.
+
+## Contas e sincronização
+
+O GitHub armazena o código e publica o site. O [GitHub Pages](https://docs.github.com/pt/pages/getting-started-with-github-pages/what-is-github-pages) é uma hospedagem estática. O teste atual usa armazenamento local no navegador, sem conta ou sincronização entre aparelhos. Use dados fictícios.
+
+Para oferecer cadastro e sincronização em uma versão futura, a aplicação precisa de um serviço de identidade e um backend com banco privado. A API precisa verificar a sessão e o dono do registro em cada acesso, e a produção precisa de controles de segurança, exclusão e recuperação de dados. Dados de usuários e credenciais devem ficar fora do repositório, dos artefatos e dos logs de publicação. [Limites do GitHub Pages](https://docs.github.com/pt/pages/getting-started-with-github-pages/github-pages-limits)
