@@ -1,14 +1,64 @@
 # EntreDias
 
-Aplicação web em português para organizar o dia a dia de pessoas com deficiência, doenças raras, ileostomia e outras condições de saúde. A lista de cuidados, o diário e o plano aceitam qualquer condição. O assistente oferece ajuda para preparar consultas, descrever mudanças e identificar necessidades de acessibilidade.
+O **EntreDias** é uma aplicação web em português para organizar o dia a dia de pessoas com deficiência, doenças raras, ileostomia e outras condições de saúde. A pessoa pode registrar o que combinou com sua equipe, acompanhar a rotina, preparar consultas e pesquisar fontes de saúde.
 
-## Testar com usuários
+**[Abrir o EntreDias](https://entredias.projetodaia.workers.dev/)** · [Experimentar sem conta](https://entredias.projetodaia.workers.dev/app?local=1) · [Relatar um problema](https://github.com/lzvsrx/entredias/issues/new)
 
-Abra a [apresentação do EntreDias](https://entredias.projetodaia.workers.dev/). Depois, selecione **Criar minha conta**, **Entrar** ou **Experimentar sem conta**. O cadastro usa uma chave de acesso do aparelho ou do navegador. Use dados fictícios durante o teste público e remova informações pessoais dos relatos no GitHub Issues.
+## O que o EntreDias oferece
 
-## Executar no Bazzite
+| Recurso | O que você pode fazer |
+| --- | --- |
+| Apresentação, cadastro e entrada | Conhecer o projeto, criar uma conta com chave de acesso ou experimentar o espaço no modo local. |
+| Visão geral | Ver o progresso dos cuidados de hoje e abrir a rotina, o diário ou o plano. |
+| Cadastro de acompanhamento | Registrar condições e diagnósticos informados, alergias, restrições, necessidades de apoio, responsáveis por área e orientações recebidas da equipe. |
+| Rotina semanal | Adicionar e editar cuidados, escolher dias e horários opcionais, marcar o que foi feito e consultar as orientações registradas pela equipe. A conclusão vale para a data local. Os horários aparecem na tela e não disparam notificações. |
+| Diário de saúde | Registrar o que aconteceu, em que data, como você se sentiu e como isso afetou seu dia. Permite editar, excluir e baixar os registros em texto. |
+| Plano de cuidado | Reunir objetivos, contatos, orientações, perguntas para consulta, preferências de apoio e próximos passos. Oferece perguntas por tema, prévia e download do plano salvo. |
+| Assistente | Escolher um assunto por botão ou escrever livremente. O assistente ajuda a organizar uma rotina, preparar uma consulta e localizar referências. Usa regras próprias em português, sem API de IA externa. |
+| Biblioteca de saúde | Buscar condições, protocolos do SUS, especialidades, fichas de tratamentos e referências internacionais. |
 
-Para experimentar o modo local, rode `bash iniciar.sh` e acesse http://127.0.0.1:8000. Para testar cadastro e entrada, use Node.js e rode:
+### Acompanhamento com a equipe
+
+Depois de criar uma conta, o cadastro de acompanhamento abre como próxima etapa. Quem já tem conta pode encontrá-lo no menu **Acompanhamento**. Para cada responsável, é possível registrar nome, área, serviço ou contato, e o que a pessoa acompanha. Para cada orientação, informe a atividade, quando e como foi orientada, quem a passou e a data. A aba **Minha rotina** mostra esse registro tal como foi informado.
+
+O titular pode gerar um link privado de uso único. Uma conta convidada usa a própria chave de acesso e pode editar apenas o cadastro compartilhado. O convite e o acesso expiram 24 horas após a criação, e o titular pode revogar antes. O site exibe a conta que salvou a última versão e não verifica inscrição profissional.
+
+### Acessibilidade
+
+O EntreDias funciona por teclado, identifica os campos e oferece texto maior e alto contraste. No espaço de cuidado também há mais espaço entre letras e linhas, tela simples e respostas curtas. Ao disponibilizar uma voz local em português, o aparelho permite que o site leia a página ou uma resposta, com botão para interromper o áudio. Todas as respostas aparecem em texto. Preferências como Libras, instruções por escrito ou mais tempo para responder podem ser registradas no plano.
+
+## Biblioteca de saúde
+
+O catálogo brasileiro reúne **177 temas e condições, 141 referências a protocolos do SUS, 55 especialidades médicas, 64 áreas de atuação e 9 guias complementares**. As **16 fichas em português** explicam quem pode acompanhar uma condição, quais opções a equipe pode avaliar e o que perguntar na consulta. O filtro **Medicamentos e tratamentos detalhados** aprofunda 8 dessas fichas e permite buscar exemplos como metformina ou budesonida. As fichas descrevem finalidades, vias de uso quando pertinentes, opções sem medicamento e pontos de acompanhamento. [Saúde de A a Z](https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z) · [Protocolos da Conitec](https://www.gov.br/conitec/pt-br/assuntos/avaliacao-de-tecnologias-em-saude/protocolos-clinicos-e-diretrizes-terapeuticas/pcdt) · [Especialidades do CFM](https://sistemas.cfm.org.br/normas/arquivos/resolucoes/BR/2026/2472_2026.pdf) · [Bulário da Anvisa](https://www.gov.br/anvisa/pt-br/sistemas/bulario-eletronico)
+
+O catálogo internacional reúne **1.017 temas do MedlinePlus**, com **2.033 registros no total**, somando as versões em inglês e espanhol, consultados em 3 de dezembro de 2026. Algumas entradas também aceitam termos em português. Os artigos abrem na fonte, no idioma indicado. O índice só é baixado quando o filtro internacional é selecionado. A seção **Fontes internacionais** também reúne classificações, enciclopédias e diretrizes de outros sistemas de saúde. [MedlinePlus](https://medlineplus.gov/xml.html) · [OMS](https://www.who.int/health-topics) · [OPAS](https://www.paho.org/es/temas) · [Orphanet](https://www.orpha.net/pt/disease/encyclopedia) · [NHS](https://www.nhs.uk/tests-and-treatments/) · [NICE](https://www.nice.org.uk/guidance) · [Healthdirect](https://www.healthdirect.gov.au/health-topics)
+
+A biblioteca tem cobertura parcial. Os materiais são educativos. A equipe de saúde define diagnóstico, medicamento, dose, duração e acompanhamento de cada pessoa. O assistente reconhece alguns termos de emergência, sem fazer triagem clínica. A referência de emergência exibida para o Brasil é o [SAMU 192](https://www.gov.br/saude/pt-br/composicao/saes/samu-192/).
+
+## Contas, armazenamento e privacidade
+
+- **Com conta**, rotina, diário, plano e preferências são sincronizados no banco privado Cloudflare D1. O cadastro de acompanhamento tem controle de acesso próprio.
+- **Sem conta**, o espaço usa o armazenamento do navegador. Os dados ficam associados ao endereço e ao perfil do navegador. Em uma conta vazia, a pessoa pode copiar explicitamente seus registros locais do mesmo endereço.
+- **Entrada por chave de acesso** usa WebAuthn e verificação pelo aparelho. O servidor guarda a chave pública e mantém a sessão em cookie HTTP-only. O PIN ou a biometria permanece no dispositivo. Para entrar em outro aparelho, é necessário ter acesso à mesma chave. Ainda não há recuperação por e-mail.
+- **Exclusão e exportação** estão disponíveis na interface. A pessoa pode apagar a rotina, o diário e o plano, ou excluir sua conta em **Acessibilidade**. O diário e o plano podem ser exportados em texto para consulta. A conversa com o assistente dura somente enquanto a página estiver aberta.
+
+O site público é uma versão de testes. Use dados fictícios e mantenha informações pessoais e de saúde fora de prints e relatos públicos. [Recuperação operacional do D1](https://developers.cloudflare.com/d1/reference/time-travel/)
+
+## Desenvolvimento local
+
+### Modo local no Bazzite ou Linux
+
+Com Python 3 instalado, rode na raiz do projeto e acesse **http://127.0.0.1:8000**.
+
+```sh
+bash iniciar.sh
+```
+
+Para usar outra porta, rode `bash iniciar.sh 8001`. Na apresentação, escolha **Experimentar sem conta**.
+
+### Cadastro, entrada e banco local
+
+Use **Node.js 22.12 ou superior**, npm e um navegador com suporte a chaves de acesso.
 
 ```sh
 npm ci
@@ -16,11 +66,24 @@ npx wrangler d1 migrations apply APP_DB --local
 npm run dev
 ```
 
-Abra http://localhost:8787 para testar a chave de acesso. O banco local de desenvolvimento fica separado do D1 publicado.
+Abra **http://localhost:8787**. O Wrangler usa um banco local separado da produção.
 
-## Publicação
+### Estrutura do repositório
 
-O Cloudflare Workers entrega as páginas e a API. As migrações são versionadas em `migrations/`. Para publicar na conta autorizada:
+| Caminho | Conteúdo |
+| --- | --- |
+| `site/` | Páginas, estilos, assistente de regras, biblioteca e interface de acompanhamento. |
+| `server/` | API do Cloudflare Worker para contas, sincronização e acesso compartilhado. |
+| `migrations/` | Esquema do banco D1 e suas atualizações. |
+| `scripts/update-medlineplus.py` | Gera o índice internacional a partir do catálogo público do MedlinePlus. |
+| `wrangler.jsonc` | Configuração do Worker, dos arquivos estáticos e do banco. |
+| `.github/workflows/pages.yml` | Publicação da edição estática no GitHub Pages. |
+
+Para atualizar o catálogo internacional, execute `python3 scripts/update-medlineplus.py`, confira a alteração em `site/international-topics.mjs` e publique a nova versão.
+
+## Publicação e testes
+
+A versão completa está no **Cloudflare Workers**. O GitHub hospeda o código e mantém uma edição estática no GitHub Pages para uso no modo local. A publicação no Cloudflare é feita pelo Wrangler com acesso autorizado à conta. Para publicação automática no Cloudflare, é preciso conectar a branch `main` no painel **Workers & Pages → Settings → Builds**. [Integração com o GitHub](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/)
 
 ```sh
 npm ci
@@ -28,51 +91,4 @@ npx wrangler d1 migrations apply APP_DB --remote
 npm run deploy
 ```
 
-O código fica no GitHub. Para publicação automática na Cloudflare, conecte o Worker ao repositório e configure a branch `main` em **Workers & Pages → Settings → Builds**. O GitHub Pages serve a edição estática, com o modo local. [Integração com GitHub](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/)
-
-## Como funciona
-
-- O assistente usa um motor próprio de regras em `site/assistant.mjs`. Ele reconhece assuntos em português, retorna respostas preparadas para cada finalidade e mantém contexto simples entre mensagens. O alcance é limitado aos temas implementados.
-- A rotina é uma lista diária. A marcação de conclusão vale para a data local, e os horários são informativos. A aplicação não envia notificações.
-- O plano de cuidado reúne o contato de referência, as orientações recebidas, as perguntas para a consulta e as preferências de apoio. Pode ser baixado em texto para compartilhar com quem você escolher.
-- O diário permite criar, excluir e baixar registros em texto. Em uma conta, a rotina, o diário, o plano e as preferências são sincronizados no D1. No modo local, ficam neste navegador. A conversa dura enquanto a página estiver aberta. O arquivo baixado é uma cópia de leitura.
-- A interface oferece navegação por teclado, texto maior, alto contraste e leitura de respostas quando o navegador dispõe de uma voz local em português.
-- O conteúdo apoia a organização do cuidado. A avaliação de sintomas e as decisões sobre diagnóstico, medicação e tratamento cabem à equipe de saúde. A regra de emergência cobre alguns termos e não funciona como triagem clínica. A referência brasileira é o [SAMU 192](https://www.gov.br/saude/pt-br/composicao/saes/samu-192/).
-
-## Biblioteca de saúde
-
-O índice local reúne 177 temas e condições, incluindo o glossário Saúde de A a Z do Ministério da Saúde, e 141 referências da lista de Protocolos Clínicos e Diretrizes Terapêuticas da Conitec. A busca também inclui as 55 especialidades e as 64 áreas de atuação das listas A e B da Resolução CFM nº 2.472/2026. Os dados foram consultados em 3 de dezembro de 2026. A busca funciona no navegador. Os links abrem os documentos originais, que podem receber atualizações.
-
-A CID da OMS e o catálogo Orphanet ampliam a consulta além do índice local. Os protocolos descrevem o cuidado previsto para as condições que cobrem. A biblioteca não define qual tratamento ou especialista é indicado para uma pessoa.
-
-## Acessibilidade e registros
-
-Use **Ajustar leitura** para ativar alto contraste, texto maior, espaçamento e tela simples com respostas mais curtas. As funções principais podem ser usadas pelo teclado. Quando o aparelho oferece voz local em português, o site mostra os controles para ouvir a tela ou a resposta e interromper o áudio. As respostas continuam disponíveis em texto. Para pedir comunicação por Libras ou outro apoio, anote a preferência no plano.
-
-A rotina permite escolher dias da semana e editar o cuidado. O diário permite registrar data, como você se sentiu e impacto na rotina, com edição e exportação em texto. O plano reúne objetivos do usuário e cuidados combinados com a equipe. Ele oferece perguntas por tema, prévia antes de salvar e exportação do plano salvo. Essas funções servem para registrar e organizar informações, sem definir um tratamento individual.
-
-## Contas e sincronização
-
-A entrada usa WebAuthn com verificação no aparelho. O servidor guarda a chave pública e mantém uma sessão em cookie HTTP-only. O PIN e a biometria ficam com o dispositivo. Para entrar em outro aparelho, use uma chave já sincronizada pelo seu provedor ou um dispositivo que tenha acesso à mesma chave. Esta versão não oferece recuperação por e-mail.
-
-Ao entrar em uma conta vazia, a tela de acessibilidade permite copiar explicitamente registros do modo local do mesmo endereço. O navegador mantém os dados de cada domínio separados. Em **Acessibilidade**, a pessoa pode apagar os registros ou excluir sua conta. O banco usa recuperação para incidentes de operação. [Política de recuperação do D1](https://developers.cloudflare.com/d1/reference/time-travel/)
-
-## Cadastro de acompanhamento
-
-Após criar a conta, abra o cadastro para registrar condições informadas, alergias, necessidades de apoio, responsáveis por área e orientações da equipe com autoria e data. Os cuidados registrados aparecem em **Minha rotina**, preservando o texto e a frequência informados.
-
-O titular pode gerar um link privado de uso único para uma conta convidada, com acesso por até 24 horas desde a criação e opção de revogar antes. A permissão permite consultar e editar somente o cadastro de acompanhamento compartilhado. A conta convidada não tem acesso ao diário, ao plano, às preferências ou aos demais registros. O EntreDias registra o nome da conta que salvou a última versão. O aplicativo não verifica inscrição profissional nem cria prescrições. Use dados fictícios no teste público.
-
-### Fichas por condição
-
-Na biblioteca, selecione **Fichas por condição**. Cada ficha descreve os profissionais que podem participar, exemplos de opções de cuidado, uma pergunta para a próxima consulta e a fonte oficial. As fichas são educativas. Registre o cuidado definido pela própria equipe em **Acompanhamento**, com autoria e data, para aparecer na rotina.
-
-### Catálogo internacional
-
-Na Biblioteca, selecione **MedlinePlus internacional (inglês e espanhol)**. O índice foi gerado a partir do [catálogo público da Biblioteca Nacional de Medicina dos EUA](https://medlineplus.gov/xml.html). Ele reúne títulos, sinônimos de busca e links para as páginas originais. Algumas condições também têm termos de busca em português. O arquivo internacional só é baixado quando esse filtro é aberto.
-
-Para atualizar o índice a partir da fonte, execute `python3 scripts/update-medlineplus.py`, confira os resultados e publique a atualização. A seção **Fontes internacionais** oferece acesso à OMS, à OPAS, à Orphanet e a catálogos de outros países.
-
-### Medicamentos e tratamentos detalhados
-
-O filtro **Medicamentos e tratamentos detalhados** mostra fichas com exemplos de opções citadas em protocolos e linhas de cuidado, a finalidade das opções, como a equipe acompanha e links para as fontes. Também é possível buscar pelo nome de algumas opções, como metformina. As fichas não definem doses, duração ou combinações para uma pessoa. O esquema determinado pela equipe pode ser registrado em **Acompanhamento**.
+Os testes realizados no Chrome incluíram criação de conta com chave simulada, entrada e saída, persistência e exclusão de registros, convite e revogação de acesso, exibição de orientações na rotina, filtros da biblioteca e layout com 320 px de largura.
