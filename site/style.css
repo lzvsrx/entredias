@@ -62,30 +62,8 @@ p { line-height: 1.55; color: var(--muted); }
 .hero h1 { font: 500 clamp(3rem, 7vw, 5.8rem)/.98 Georgia, serif; letter-spacing: -.065em; }
 .hero h1 em { color: #ffd3b1; font-weight: inherit; }
 .hero p { color: #ece2fa; max-width: 27rem; margin: 1.15rem 0 1.4rem; }
+.hero :focus-visible { outline-color: #ffd3b1; }
 .hero .button { color: #28183d; background: #ffd3b1; border-color: #ffd3b1; }
-.hero-art {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  background-image: radial-gradient(circle, #eee0ff70 1px, transparent 1.5px);
-  background-size: 1.45rem 1.45rem;
-  mask-image: linear-gradient(90deg, transparent, black 14%);
-}
-.hero-art i { position: absolute; width: 73%; height: 51%; border: 1px solid #ead8ff98; border-radius: 50%; transform: rotate(28deg); }
-.hero-art i:nth-child(2) { transform: rotate(-28deg); }
-.hero-art i:nth-child(3) {
-  width: 48%;
-  height: auto;
-  aspect-ratio: 1;
-  border: 0;
-  background: radial-gradient(circle at 30% 25%, #ffe4c8, #e8a9bd 42%, #9368bf 78%);
-  box-shadow: 0 0 4rem #ab7ae86b;
-}
-.hero-art i:nth-child(4) { height: 33%; transform: rotate(-28deg); border-top-color: transparent; border-bottom-color: #ffe4c8; }
-.hero-art span { position: absolute; top: 15%; right: 20%; color: #ffe4c8; font-size: 2.75rem; }
-.contrast .hero { background: #1d1037; }
-.contrast .hero-art { visibility: hidden; }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .85rem; }
 .card, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: .9rem; padding: 1.2rem; }
 .card { text-decoration: none; color: var(--ink); }
@@ -134,7 +112,6 @@ footer { color: var(--muted); margin-top: 1.6rem; font-size: .875rem; }
 }
 @media (max-width: 40rem) {
   .cards, .hero { grid-template-columns: 1fr; }
-  .hero-art { display: none; }
 }
 
 #library-category {
@@ -156,7 +133,6 @@ html.extra-spacing { line-height: 1.7; letter-spacing: .035em; word-spacing: .08
 .extra-spacing h1, .extra-spacing h2 { letter-spacing: 0; }
 h1, h2, h3 { overflow-wrap: anywhere; }
 .simple .hero { grid-template-columns: 1fr; min-height: 0; }
-.simple .hero-art { display: none; }
 .simple .hero h1 { font-size: clamp(2.3rem, 5vw, 3.75rem); }
 .simple .cards { grid-template-columns: 1fr; }
 .guidance { margin-block: .7rem; }
@@ -169,7 +145,7 @@ summary { cursor: pointer; padding-block: .65rem; }
 .entries button { max-width: 100%; }
 .entry-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 @media (forced-colors: active) {
-  .hero-art, .tile { display: none; }
+  .tile { display: none; }
   .hero, .card, .button { border: 1px solid CanvasText; }
 }
 
@@ -227,4 +203,98 @@ summary { cursor: pointer; padding-block: .65rem; }
 .user-guide > a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 @media (max-width: 54rem) {
   .entry-choices, .guide-grid { grid-template-columns: 1fr; }
+}
+
+/* Presentation and workspace share the same artwork and visual palette. */
+.presentation .hero, .workspace .hero {
+  --landscape: url("assets/entredias-paisagem.webp");
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  background: #261a42;
+}
+.landscape {
+  min-width: 0;
+  background: #372752 var(--landscape) 72% center / cover no-repeat;
+}
+.presentation .hero .landscape, .workspace .hero .landscape {
+  mask-image: linear-gradient(90deg, transparent, black 18%);
+}
+.presentation .hero-text, .workspace .hero-text { align-self: center; }
+.presentation .hero h1 { font-size: clamp(3.25rem, 7vw, 5.5rem); }
+.presentation .hero p { max-width: 34ch; }
+.presentation .public-header { gap: .85rem; }
+.presentation > main { padding-top: clamp(.85rem, 2.5vw, 1.8rem); }
+.presentation h2 { font-size: clamp(1.55rem, 3vw, 2rem); margin-top: 1.8rem; }
+.entry-choices .card, .user-guide { padding: clamp(1.05rem, 2.4vw, 1.6rem); }
+.entry-choices .card:hover { border-color: var(--line); background: var(--surface); }
+.entry-choices h3, .user-guide h3 { font-size: 1.2rem; }
+.user-guide { border-block-start: .2rem solid #bfa9e2; }
+.user-guide:nth-child(4n+2), .user-guide:nth-child(4n+3) { border-block-start-color: #d2a88d; }
+.user-guide > a { font-weight: 650; }
+.presentation .guide-nav {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: .9rem;
+  padding: .65rem;
+}
+.presentation .guide-nav a { background: transparent; border-color: transparent; color: var(--accent); }
+.presentation .guide-nav a:hover, .presentation .guide-nav a:focus-visible { background: var(--surface); border-color: var(--line); }
+.presentation-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65rem;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.workspace .hero { min-height: 15rem; }
+.workspace .hero h1 { font-size: clamp(2.8rem, 5vw, 4.15rem); }
+.workspace .top { padding-block: 1.05rem; }
+.workspace .account-strip { padding-block: .55rem; }
+.workspace #inicio .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.today-panel { border-inline-start: .28rem solid var(--accent); }
+.today-panel > div { flex: 1 1 14rem; min-width: 0; }
+#today-progress {
+  display: block;
+  width: min(100%, 19rem);
+  height: .65rem;
+  accent-color: var(--accent);
+  margin-top: .6rem;
+}
+.account-page { max-width: 66rem; }
+.account-page > .panel {
+  width: 100%;
+  max-width: 37rem;
+  margin-inline: auto;
+  box-shadow: 0 1rem 3rem #2d19400e;
+}
+@media (min-width: 50rem) {
+  .account-page {
+    display: grid;
+    align-items: stretch;
+    grid-template-columns: minmax(0, .86fr) minmax(0, 1fr);
+  }
+  .account-page::before {
+    content: "";
+    background: #372752 url("assets/entredias-paisagem.webp") 62% center /cover no-repeat;
+    border-radius: 1rem 0 0 1rem;
+  }
+  .account-page > .panel { border-radius: 0 1rem 1rem 0; margin: 0; max-width: none; }
+}
+@media (min-width: 61rem) and (min-height: 43rem) {
+  .workspace .sidebar nav { position: sticky; top: 1rem; }
+}
+@media (max-width: 40rem) {
+  .presentation .hero, .workspace .hero { grid-template-columns: 1fr; }
+  .presentation .hero .landscape { aspect-ratio: 2.4; mask-image: linear-gradient(180deg, transparent, black 19%); }
+  .workspace .hero .landscape { display: none; }
+  .workspace #inicio .cards { grid-template-columns: 1fr; }
+}
+.contrast .presentation .hero, .contrast .workspace .hero { background: #1d1037; }
+.contrast .landscape, .simple .landscape, .contrast .account-page::before { display: none; }
+.contrast .account-page, .simple .workspace .hero, .contrast .presentation .hero, .contrast .workspace .hero { grid-template-columns: 1fr; }
+.contrast .account-page > .panel { max-width: 37rem; margin-inline: auto; border-radius: 1rem; }
+@media (forced-colors: active) {
+  .landscape, .account-page::before { display: none; }
+  .account-page, .presentation .hero, .workspace .hero { grid-template-columns: 1fr; }
 }

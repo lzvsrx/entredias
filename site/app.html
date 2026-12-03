@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.mjs"></script>
 </head>
-<body>
+<body class="workspace">
 <a class="skip" href="#main">Pular para o conteúdo</a>
 <aside class="sidebar">
   <a class="brand" href="./"><span class="mark" aria-hidden="true">✳</span><span>EntreDias<small>ESPAÇO DE CUIDADO</small></span></a>
@@ -48,17 +48,25 @@
       <div class="hero-text"><h1>Cuidado no<br> seu <em>ritmo.</em></h1>
       <p>Organize sua rotina, registre como você está e prepare suas próximas consultas em um só lugar.</p>
       <a class="button" href="#assistente">Conversar com o assistente</a></div>
-      <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i><i></i><span>✦</span></div>
+      <div class="landscape" aria-hidden="true"></div>
     </div>
+    <section class="panel overview today-panel" aria-labelledby="today-title">
+      <div>
+        <h2 id="today-title">Cuidados de hoje</h2>
+        <p id="overview"></p>
+        <progress id="today-progress" aria-label="Cuidados concluídos hoje" value="0" max="1" hidden></progress>
+      </div>
+      <a class="button" href="#rotina">Abrir minha rotina</a>
+    </section>
     <section aria-labelledby="atalhos">
       <h2 id="atalhos">O que você precisa hoje?</h2>
       <div class="cards">
         <a href="#rotina" class="card"><span class="tile" aria-hidden="true">☑</span><h3>Minha rotina</h3><p>Organize os cuidados que fazem parte do seu dia.</p></a>
         <a href="#diario" class="card"><span class="tile purple" aria-hidden="true">▤</span><h3>Diário de saúde</h3><p>Anote mudanças e leve seu relato à consulta.</p></a>
         <a href="#consulta" class="card"><span class="tile peach" aria-hidden="true">◇</span><h3>Meu plano de cuidado</h3><p>Guarde as orientações da equipe e prepare o próximo atendimento.</p></a>
+        <a href="#biblioteca" class="card"><span class="tile" aria-hidden="true">▥</span><h3>Biblioteca de saúde</h3><p>Pesquise condições, tratamentos e fontes oficiais.</p></a>
       </div>
     </section>
-    <section class="panel overview"><div><h2>Cuidados de hoje</h2><p id="overview"></p></div><a href="#rotina">Abrir minha rotina</a></section>
   </section>
   <section id="assistente" class="view" hidden>
     <h1>Assistente</h1>

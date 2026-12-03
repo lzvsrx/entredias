@@ -6,6 +6,8 @@ O projeto pertence a **Luiz Otavio Valenzi Sousa**.
 
 **[Abrir o EntreDias](https://entredias.projetodaia.workers.dev/)** · [Experimentar sem conta](https://entredias.projetodaia.workers.dev/app?local=1) · [Relatar um problema](https://github.com/lzvsrx/entredias/issues/new)
 
+![Ilustração do EntreDias com uma lua sobre montanhas violetas e um lago ao anoitecer](site/assets/entredias-compartilhar.jpg)
+
 ## O que o EntreDias oferece
 
 | Recurso | O que você pode fazer |

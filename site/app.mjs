@@ -505,6 +505,10 @@ function renderTasks() {
 function renderOverview() {
   const today = tasksForToday();
   const done = today.filter(task => task.completedOn === currentDay).length;
+  const progress = byId('today-progress');
+  progress.hidden = today.length === 0;
+  progress.max = today.length || 1;
+  progress.value = done;
   byId('overview').textContent = today.length
     ? done + ' de ' + today.length + ' concluídos.'
     : 'Nenhum cuidado programado para hoje.';
