@@ -72,3 +72,7 @@ Na biblioteca, selecione **Fichas por condição**. Cada ficha descreve os profi
 Na Biblioteca, selecione **MedlinePlus internacional (inglês e espanhol)**. O índice foi gerado a partir do [catálogo público da Biblioteca Nacional de Medicina dos EUA](https://medlineplus.gov/xml.html). Ele reúne títulos, sinônimos de busca e links para as páginas originais. Algumas condições também têm termos de busca em português. O arquivo internacional só é baixado quando esse filtro é aberto.
 
 Para atualizar o índice a partir da fonte, execute `python3 scripts/update-medlineplus.py`, confira os resultados e publique a atualização. A seção **Fontes internacionais** oferece acesso à OMS, à OPAS, à Orphanet e a catálogos de outros países.
+
+### Medicamentos e tratamentos detalhados
+
+O filtro **Medicamentos e tratamentos detalhados** mostra fichas com exemplos de opções citadas em protocolos e linhas de cuidado, a finalidade das opções, como a equipe acompanha e links para as fontes. Também é possível buscar pelo nome de algumas opções, como metformina. As fichas não definem doses, duração ou combinações para uma pessoa. O esquema determinado pela equipe pode ser registrado em **Acompanhamento**.

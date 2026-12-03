@@ -254,6 +254,22 @@ function showMoreLibraryEntries(openGuide = false) {
       ]) {
         if (content) details.append(element('h3', heading), element('p', content));
       }
+      if (entry.treatment) {
+        const list = element('ul', '');
+        list.className = 'treatment-options';
+        for (const [name, description] of entry.treatment.options) {
+          const item = element('li', '');
+          item.append(element('h4', name), element('p', description));
+          list.append(item);
+        }
+        const treatmentSource = element('a', entry.treatment.source[0]);
+        treatmentSource.href = entry.treatment.source[1];
+        details.append(
+          element('h3', 'Medicamentos e outros métodos de cuidado'), list,
+          element('h3', 'Como a equipe acompanha'), element('p', entry.treatment.followup),
+          treatmentSource,
+        );
+      }
       const source = element('a', entry.source[0]);
       source.href = entry.source[1];
       details.append(source);
@@ -299,13 +315,15 @@ async function searchLibrary() {
     libraryLoading = true;
     byId('library-count').textContent = 'Carregando a biblioteca…';
     try {
-      const [{ entries }, { conditionGuides }] = await Promise.all([
-        import('./library-data.mjs'), import('./condition-guides.mjs'),
+      const [{ entries }, { conditionGuides }, { treatmentGuides }] = await Promise.all([
+        import('./library-data.mjs'), import('./condition-guides.mjs'), import('./treatment-guides.mjs'),
       ]);
-      const guides = conditionGuides.map(entry => ({ ...entry, category: 'condition-guide' }));
+      const guides = conditionGuides.map(entry => ({
+        ...entry, category: 'condition-guide', treatment: treatmentGuides[entry.internationalTopic],
+      }));
       libraryIndex = [...guides, ...careSources, ...entries].map(entry => ({
         ...entry,
-        index: normalizeSearch([entry.title, entry.terms, entry.team].filter(Boolean).join(' ')),
+        index: normalizeSearch([entry.title, entry.terms, entry.team, ...(entry.treatment?.options.flat() ?? [])].filter(Boolean).join(' ')),
       }));
     } catch {
       byId('library-count').textContent = 'O índice não carregou. Recarregue a página ou consulte as fontes abaixo.';
@@ -356,7 +374,8 @@ async function searchLibrary() {
     worldNote.textContent = 'Catálogo MedlinePlus.gov (EUA), atualizado em ' + formatDay(internationalDate) + '. Os artigos abrem no idioma indicado.';
   }
   const chosenIndex = world ? internationalIndex : libraryIndex;
-  matches = chosenIndex.filter(entry => (!category || entry.category === category)
+  matches = chosenIndex.filter(entry => (!category || entry.category === category
+    || (category === 'treatments' && entry.treatment))
     && tokens.every(token => entry.index.includes(token)));
   displayed = 0;
   byId('library-results').replaceChildren();
@@ -386,10 +405,11 @@ function showSection(moveFocus = false) {
   const hash = location.hash.slice(1);
   if (hash === 'main') return;
   const international = hash === 'biblioteca-internacional';
-  const active = international ? 'biblioteca' : Object.hasOwn(sections, hash) ? hash : 'inicio';
+  const treatments = hash === 'biblioteca-tratamentos';
+  const active = international || treatments ? 'biblioteca' : Object.hasOwn(sections, hash) ? hash : 'inicio';
   for (const name of Object.keys(sections)) byId(name).hidden = name !== active;
-  if (international) {
-    byId('library-category').value = 'international';
+  if (international || treatments) {
+    byId('library-category').value = international ? 'international' : 'treatments';
     searchLibrary();
   } else if (active === 'biblioteca' && (!libraryIndex || libraryQuestion)) searchLibrary();
   if (active === 'rotina' && account) showCareInstructions();

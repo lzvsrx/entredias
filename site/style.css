@@ -208,3 +208,7 @@ summary { cursor: pointer; padding-block: .65rem; }
 .condition-guide summary { padding: .4rem 0; font-weight: 750; }
 .condition-guide h3 { margin: .8rem 0 .3rem; }
 .condition-guide[open] { padding-bottom: .35rem; }
+
+.treatment-options { padding-inline-start: 1.25rem; }
+.treatment-options > li { border: 0; padding: .35rem 0; }
+.treatment-options h4 { margin: 0 0 .25rem; }
