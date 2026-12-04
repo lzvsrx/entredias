@@ -19,6 +19,7 @@
     <a href="#inicio"><span aria-hidden="true">⌂</span> Visão geral</a>
     <a href="#assistente"><span aria-hidden="true">✧</span> Assistente</a>
     <a href="comunicacao.html"><span aria-hidden="true">✎</span> Prancha de comunicação</a>
+    <a href="#jornada"><span aria-hidden="true">▦</span> Jornada de cuidado</a>
     <a href="#rotina"><span aria-hidden="true">☑</span> Minha rotina</a>
     <a href="#diario"><span aria-hidden="true">▤</span> Diário de saúde</a>
     <a href="#consulta"><span aria-hidden="true">◇</span> Meu plano de cuidado</a>
@@ -66,6 +67,13 @@
       </div>
       <a class="button" href="#rotina">Abrir minha rotina</a>
     </section>
+    <section class="panel overview today-panel" aria-labelledby="journey-overview-title">
+      <div>
+        <h2 id="journey-overview-title">Próximos passos</h2>
+        <p id="journey-overview"></p>
+      </div>
+      <a class="button" href="#jornada">Abrir minha jornada</a>
+    </section>
     <section aria-labelledby="atalhos">
       <h2 id="atalhos">O que você precisa hoje?</h2>
       <div class="cards">
@@ -92,6 +100,7 @@
         <button type="button" data-question="Quero organizar minha ileostomia">Ileostomia</button>
         <button type="button" data-question="Tenho uma doença rara">Doenças raras</button>
         <button type="button" data-question="Quero apoio de acessibilidade">Apoio à deficiência</button>
+        <button type="button" data-question="Quero organizar minha jornada de cuidado">Jornada de cuidado</button>
         <button type="button" data-question="Quero preparar uma consulta">Preparar consulta</button>
         <button type="button" data-question="Quero registrar como foi meu dia">Contar como foi meu dia</button>
         <button type="button" data-question="Quero apoio para saúde mental">Saúde mental</button>
@@ -108,6 +117,55 @@
       <p id="dictation-help">Você pode digitar sua mensagem ou usar o ditado do teclado do aparelho, se disponível.</p>
       <p id="dictation-status" role="status"></p>
     </div>
+  </section>
+  <section id="jornada" class="view" hidden>
+    <h1>Minha jornada de cuidado</h1>
+    <p>Organize retornos, exames, orientações de alta, reposições e apoio entre atendimentos. Registre as datas e orientações combinadas com a sua equipe.</p>
+    <p><a href="guias.html">Prevenção e serviços do SUS</a> · <a href="#resumo">Preparar um resumo para compartilhar</a></p>
+    <form id="journey-form" class="panel">
+      <label for="journey-type">Tipo de registro</label>
+      <select id="journey-type" name="type"></select>
+      <label for="journey-title" id="journey-title-label">Nome do registro</label>
+      <input id="journey-title" name="title" required maxlength="120">
+      <label for="journey-date" id="journey-date-label">Data prevista (opcional)</label>
+      <input type="date" id="journey-date" name="date" max="9999-12-31">
+      <label for="journey-source" id="journey-source-label">Responsável, serviço ou origem da orientação (opcional)</label>
+      <input id="journey-source" name="source" maxlength="160">
+      <label for="journey-details" id="journey-details-label">O que foi combinado? (opcional)</label>
+      <textarea id="journey-details" name="details" maxlength="1000" rows="3"></textarea>
+      <label for="journey-next">Próximo passo (opcional)</label>
+      <input id="journey-next" name="next" maxlength="240">
+      <div class="prompts">
+        <button type="submit" class="button" id="journey-save">Adicionar à jornada</button>
+        <button type="button" id="journey-cancel" hidden>Cancelar edição</button>
+      </div>
+    </form>
+    <div class="panel settings">
+      <h2>Meus registros</h2>
+      <label for="journey-filter-type">Filtrar por tipo</label>
+      <select id="journey-filter-type"><option value="">Todos os tipos</option></select>
+      <label for="journey-filter-status">Filtrar por situação</label>
+      <select id="journey-filter-status"><option value="">Todos</option><option value="open">Em aberto</option><option value="done">Concluídos</option></select>
+      <p id="journey-count" role="status"></p>
+    </div>
+    <ul id="journey-entries" class="entries"></ul>
+    <section class="panel" id="journey-shares" aria-labelledby="journey-shares-title" hidden>
+      <h2 id="journey-shares-title">Compartilhamentos privados</h2>
+      <p>Para enviar registros, selecione-os no <a href="#resumo">Resumo para consulta</a> e gere a prévia. O código dá acesso de leitura à primeira conta convidada que usá-lo. Envie apenas à pessoa escolhida. Revogar bloqueia novas aberturas do código.</p>
+      <button type="button" id="journey-shares-refresh">Consultar compartilhamentos ativos</button>
+      <ul id="journey-shares-list" class="entries"></ul>
+      <form id="journey-share-open">
+        <label for="journey-share-token">Código recebido</label>
+        <input id="journey-share-token" required maxlength="64" autocomplete="off" spellcheck="false">
+        <button class="button">Abrir registros recebidos</button>
+      </form>
+      <p id="journey-shares-status" role="status"></p>
+      <section id="journey-received" hidden aria-labelledby="journey-received-title">
+        <h3 id="journey-received-title">Registros recebidos</h3>
+        <ul id="journey-received-records" class="entries"></ul>
+        <button type="button" id="journey-received-close">Fechar registros</button>
+      </section>
+    </section>
   </section>
   <section id="rotina" class="view" hidden>
     <h1>Minha rotina</h1><p>Crie uma lista diária com cuidados combinados com sua equipe. Os horários ficam visíveis nesta página.</p>
@@ -208,8 +266,13 @@
         <legend>O que incluir</legend>
         <label><input type="checkbox" id="report-plan"> Plano de cuidado registrado</label>
         <label><input type="checkbox" id="report-health-card"> Ficha de saúde (medicamentos, alergias e contato)</label>
+        <label><input type="checkbox" id="report-journey"> Registros selecionados da jornada</label>
         <label><input type="checkbox" id="report-routine"> Cuidados da rotina semanal</label>
         <label><input type="checkbox" id="report-notes" aria-controls="report-period"> Anotações do diário</label>
+      </fieldset>
+      <fieldset id="report-journey-entries" class="report-options" hidden>
+        <legend>Registros da jornada para incluir</legend>
+        <div id="report-journey-choices" class="settings"></div>
       </fieldset>
       <fieldset id="report-period" class="report-options" hidden>
         <legend>Período do diário</legend>
@@ -226,8 +289,16 @@
       <div class="entry-actions report-actions">
         <button type="button" id="report-download">Baixar resumo (.txt)</button>
         <button type="button" id="report-print">Imprimir ou salvar como PDF</button>
+        <button type="button" id="report-share-journey" hidden>Criar código só para os registros da jornada</button>
       </div>
     </article>
+    <div class="panel" id="report-share-result" hidden>
+      <label for="report-share-code">Código de compartilhamento</label>
+      <input id="report-share-code" readonly>
+      <p id="report-share-expiry"></p>
+      <a href="#jornada">Gerenciar acessos e revogar</a>
+    </div>
+    <p id="report-share-status" role="status"></p>
   </section>
   <section id="biblioteca" class="view" hidden>
     <h1>Biblioteca de saúde</h1>
@@ -314,7 +385,7 @@
     </details>
     <h2>Privacidade</h2>
     <div class="panel">
-      <p id="account-storage">No modo local, sua lista, seu plano e seu diário ficam neste navegador. Quem usa o mesmo perfil do navegador pode abrir os registros.</p>
+      <p id="account-storage">No modo local, sua lista, sua jornada, seu plano e seu diário ficam neste navegador. Quem usa o mesmo perfil do navegador pode abrir os registros.</p>
       <p>A conversa fica apenas na página aberta.</p>
       <div class="entry-actions">
         <button type="button" id="erase">Apagar meus registros</button>

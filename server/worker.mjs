@@ -1,7 +1,9 @@
+import { validJourney } from '../site/journey-data.mjs';
 import {
   generateRegistrationOptions, verifyRegistrationResponse,
   generateAuthenticationOptions, verifyAuthenticationResponse,
 } from '@simplewebauthn/server';
+import { handleJourneyShares } from './journey-shares.mjs';
 import { handleFollowup } from './followup.mjs';
 import { passkeySettings } from './passkeys.mjs';
 
@@ -164,6 +166,7 @@ function validState(data) {
   const optional = (value, max) => value === undefined || text(value, max);
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
   return object(data) && Array.isArray(data.tasks) && Array.isArray(data.notes) && object(data.plan)
+    && (data.journey === undefined || validJourney(data.journey))
     && Object.values(data.plan).every(value => text(value, 2400))
     && data.tasks.every(task => object(task) && text(task.name, 120) && text(task.hour, 5)
       && (task.completedOn == null || text(task.completedOn, 16))
@@ -199,6 +202,11 @@ async function api(request, env, url) {
       ? begin(request, db, url, auth[1])
       : verify(request, db, url, auth[1]);
   }
+  if (pathname === '/api/journey-shares' || pathname.startsWith('/api/journey-shares/')) {
+    const active = await session(request, db);
+    if (!active) throw new RequestError(401, 'Entre com sua conta para compartilhar a jornada.');
+    return handleJourneyShares(request, db, url, active, { body, hash, json, RequestError });
+  }
   if (pathname === '/api/followup' || pathname.startsWith('/api/followup/')) {
     const active = await session(request, db);
     if (!active) throw new RequestError(401, 'Entre com sua conta para abrir o acompanhamento.');
@@ -220,13 +228,25 @@ async function api(request, env, url) {
       await db.prepare('DELETE FROM accounts WHERE id = ?').bind(active.id).run();
       return json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0, url) });
     }
-    const { revision, data } = await body(request, maxDocumentBytes);
+    const { revision, data, eraseShares } = await body(request, maxDocumentBytes);
     if (!Number.isSafeInteger(revision) || !validState(data)) throw new RequestError(400, 'Dados de cuidado inválidos.');
     const document = JSON.stringify(data);
-    const updated = await db.prepare(`
+    const update = db.prepare(`
       UPDATE accounts SET document = ?, revision = revision + 1
       WHERE id = ? AND revision = ? RETURNING revision
-    `).bind(document, active.id, revision).first();
+    `).bind(document, active.id, revision);
+    let updated;
+    if (eraseShares === true) {
+      const [result] = await db.batch([
+        update,
+        db.prepare(`
+          DELETE FROM journey_shares WHERE owner_id = ? AND EXISTS (
+            SELECT 1 FROM accounts WHERE id = ? AND revision = ? AND document = ?
+          )
+        `).bind(active.id, active.id, revision + 1, document),
+      ]);
+      updated = result.results[0];
+    } else updated = await update.first();
     if (!updated) {
       const latest = await db.prepare('SELECT document, revision FROM accounts WHERE id = ?').bind(active.id).first();
       if (latest?.document === document) return json({ revision: latest.revision });
@@ -238,6 +258,11 @@ async function api(request, env, url) {
 }
 
 export default {
+  async scheduled(controller, env) {
+    await env.APP_DB.prepare('DELETE FROM journey_shares WHERE expires_at <= ?')
+      .bind(controller.scheduledTime).run();
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);

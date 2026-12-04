@@ -33,7 +33,8 @@ form.addEventListener('submit', async event => {
     await request(mode + '/verify', { id, credential: credential.toJSON() });
     const invite = sessionStorage.getItem('entredias-followup-invite');
     if (/^[a-f0-9]{64}$/.test(invite ?? '')) location.replace('acompanhamento.html#convite');
-    else location.replace(mode === 'register' ? 'acompanhamento.html' : 'app.html');
+    else if (mode === 'register') location.replace('acompanhamento.html');
+    else location.replace(new URLSearchParams(location.search).get('next') === 'jornada' ? 'app.html#jornada' : 'app.html');
   } catch (error) {
     status.textContent = error.name === 'NotAllowedError'
       ? 'A confirmação foi cancelada ou expirou. Tente novamente.' : error.message;

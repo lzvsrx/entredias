@@ -15,11 +15,13 @@ O projeto pertence a **Luiz Otavio Valenzi Sousa e Stéphanie Baganha Junqueira*
 | Apresentação, cadastro e entrada | Conhecer o projeto, criar uma conta com chave de acesso ou experimentar o espaço no modo local. |
 | Visão geral | Ver o progresso dos cuidados de hoje e abrir a rotina, o diário ou o plano. |
 | Cadastro de acompanhamento | Registrar condições e diagnósticos informados, alergias, restrições, necessidades de apoio, responsáveis por área e orientações recebidas da equipe. |
+| Jornada de cuidado | Registrar consultas, altas, exames, encaminhamentos, medicamentos, materiais, prevenção, reabilitação, visitas, apoio e tarefas. Filtrar os registros e ver os compromissos até a data de hoje. |
+| Guias de prevenção e do SUS | Localizar a consulta oficial de serviços por município, acessar o Meu SUS Digital e explorar trilhas por fase da vida, condição e tipo de cuidado. |
 | Rotina semanal | Adicionar e editar cuidados, escolher dias e horários opcionais, marcar o que foi feito e consultar as orientações registradas pela equipe. É possível ativar lembretes que aparecem com o site aberto a partir do horário escolhido. A conclusão vale para a data local. |
 | Diário de saúde | Registrar o que aconteceu, em que data, como você se sentiu e como isso afetou seu dia. Permite editar, excluir e baixar os registros em texto. |
 | Plano de cuidado | Reunir objetivos, contatos, orientações, perguntas para consulta, preferências de apoio e próximos passos. Oferece perguntas por tema, prévia e download do plano salvo. |
 | Ficha de saúde | Registrar no plano os medicamentos em uso, alergias ou reações conhecidas e o contato de uma pessoa de confiança. |
-| Resumo para consulta | Escolher separadamente o plano, a ficha de saúde, os cuidados semanais e as anotações de um período. Conferir a prévia e baixar em texto, imprimir ou salvar como PDF pelo navegador. |
+| Resumo para consulta | Escolher separadamente o plano, a ficha de saúde, os cuidados semanais, as anotações de um período e os itens selecionados da jornada. Conferir a prévia e baixar em texto, imprimir ou salvar como PDF pelo navegador. |
 | Lia, assistente virtual | Conversar por texto, abrir ações de cuidado e preparar rascunhos para revisão. Usa regras próprias em português. Os recursos de ditado e leitura dependem do suporte local a português no navegador ou aparelho. |
 | Prancha de comunicação | Mostrar frases de atendimento com botões grandes, sem conta. Oferece leitura com voz local em português quando disponível. |
 | Biblioteca de saúde | Buscar condições, protocolos do SUS, especialidades, fichas de tratamentos e referências internacionais. |
@@ -29,6 +31,14 @@ O projeto pertence a **Luiz Otavio Valenzi Sousa e Stéphanie Baganha Junqueira*
 Depois de criar uma conta, o cadastro de acompanhamento abre como próxima etapa. Quem já tem conta pode encontrá-lo no menu **Acompanhamento**. Para cada responsável, é possível registrar nome, área, serviço ou contato, e o que a pessoa acompanha. Para cada orientação, informe a atividade, quando e como foi orientada, quem a passou e a data. A aba **Minha rotina** mostra esse registro tal como foi informado.
 
 O titular pode gerar um link privado de uso único. Uma conta convidada usa a própria chave de acesso e pode editar apenas o cadastro compartilhado. O convite e o acesso expiram 24 horas após a criação, e o titular pode revogar antes. O site exibe a conta que salvou a última versão e não verifica inscrição profissional.
+
+### Jornada, prevenção e apoio de cuidadores
+
+Abra **Jornada de cuidado**, escolha um tipo de registro e informe os dados combinados com a equipe. Para preparar uma tarefa, use o botão do próximo passo de um registro e confira o rascunho antes de adicionar. A Lia pode abrir o formulário com o tipo selecionado para organizar uma alta, um encaminhamento ou uma reposição.
+
+Em **Resumo para consulta**, marque os registros que deseja incluir e confira a prévia. Com conta, você pode criar um código de leitura para até 20 registros selecionados da jornada. A primeira conta convidada que usa o código fica vinculada à cópia. O titular pode ver quando houve abertura e revogar novas consultas. A cópia vence em 24 horas, é excluída na próxima limpeza automática do Worker e não acompanha alterações posteriores. Um arquivo impresso ou baixado fica sob controle de quem o recebeu. Apagar os registros da conta revoga os compartilhamentos da jornada.
+
+O [guia de prevenção e serviços](https://ed-projetosaude.pages.dev/guias) liga ao CNES para pesquisar o município e ao Meu SUS Digital para consultar registros oficiais. O EntreDias armazena os dados informados pela própria pessoa. A consulta aos dados da RNDS é feita nas plataformas oficiais. [CNES](https://estabelecimentos.saude.gov.br/pages/estabelecimentos/consulta.jsp) · [Ministério da Saúde · RNDS](https://www.gov.br/saude/pt-br/composicao/seidigi/rnds)
 
 ### Acessibilidade
 
@@ -46,7 +56,7 @@ A biblioteca tem cobertura parcial. Os materiais são educativos. A equipe de sa
 
 ## Contas, armazenamento e privacidade
 
-- **Com conta**, rotina, diário, plano e preferências são sincronizados no banco privado Cloudflare D1. O cadastro de acompanhamento tem controle de acesso próprio.
+- **Com conta**, rotina, diário, plano, jornada e preferências são sincronizados no banco privado Cloudflare D1. O cadastro de acompanhamento tem controle de acesso próprio.
 - **Sem conta**, o espaço usa o armazenamento do navegador. Os dados ficam associados ao endereço e ao perfil do navegador. Em uma conta vazia, a pessoa pode copiar explicitamente seus registros locais do mesmo endereço.
 - **Entrada por chave de acesso** usa WebAuthn e verificação pelo aparelho. O servidor guarda a chave pública e mantém a sessão em cookie HTTP-only. O PIN ou a biometria permanece no dispositivo. Após entrar, use **Acessibilidade → Chaves de acesso da conta** para cadastrar uma chave de reserva. Para adicionar uma chave, confirme uma que já está cadastrada. Para remover uma chave, confirme com outra que vai permanecer na conta. A remoção encerra as outras sessões. Ainda não há recuperação por e-mail.
 - **Exclusão e exportação** estão disponíveis na interface. A pessoa pode apagar a rotina, o diário e o plano, ou excluir sua conta em **Acessibilidade**. O diário e o plano podem ser exportados em texto para consulta. A conversa com o assistente dura somente enquanto a página estiver aberta.

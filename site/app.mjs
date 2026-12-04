@@ -2,6 +2,9 @@ import { respond } from './assistant.mjs';
 import { careSources, guides } from './care-guide.mjs';
 import { sourceInstitution } from './health-sources.mjs';
 import { setupDictation } from './lia-dictation.mjs';
+import { setupJourney } from './journey.mjs';
+import { setupJourneyShares } from './journey-shares.mjs';
+import { validJourney } from './journey-data.mjs';
 
 const byId = id => document.getElementById(id);
 const key = 'entredias-v1';
@@ -13,11 +16,11 @@ const weekdayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const dayInputs = [...byId('task-days').querySelectorAll('input')];
 let editingTask = null;
 let editingNote = null;
-const emptyState = () => ({ tasks: [], notes: [], plan: {}, large: false, contrast: false });
+const emptyState = () => ({ tasks: [], notes: [], plan: {}, journey: [], large: false, contrast: false });
 const sections = {
   inicio: 'Visão geral', assistente: 'Assistente', rotina: 'Minha rotina',
   diario: 'Diário de saúde', consulta: 'Meu plano de cuidado', acessibilidade: 'Acessibilidade',
-  biblioteca: 'Biblioteca de saúde', resumo: 'Resumo para consulta',
+  biblioteca: 'Biblioteca de saúde', resumo: 'Resumo para consulta', jornada: 'Minha jornada de cuidado',
 };
 let storageIssue = false;
 let state = emptyState();
@@ -42,7 +45,7 @@ async function accountRequest(path, method = 'GET', payload) {
 if (!localMode) {
   try {
     account = (await accountRequest('session')).account;
-    if (!account) location.replace('login.html');
+    if (!account) location.replace(location.hash === '#jornada' ? 'login.html?next=jornada' : 'login.html');
     else if (account.data) state = { ...state, ...account.data };
   } catch {
     storageIssue = true;
@@ -72,6 +75,7 @@ if (localMode) {
     storageIssue = true;
   }
 }
+if (!validJourney(state.journey)) state.journey = [];
 const workspaceAvailable = localMode || Boolean(account);
 let context = null;
 let speechVoice;
@@ -119,7 +123,7 @@ async function sync() {
   try {
     while (pending) {
       const current = pending;
-      const result = await accountRequest('records', 'PUT', { revision: account.revision, data: current.data });
+      const result = await accountRequest('records', 'PUT', { revision: account.revision, data: current.data, eraseShares: current.eraseShares });
       account.revision = result.revision;
       account.data = current.data;
       if (current === pending) {
@@ -136,10 +140,10 @@ async function sync() {
   }
 }
 
-function save(message) {
+function save(message, eraseShares = false) {
   clearReport();
   if (account) {
-    pending = { data: structuredClone(state), message };
+    pending = { data: structuredClone(state), message, eraseShares: eraseShares || pending?.eraseShares };
     if (!blocked) sync();
     else announce('A sincronização foi interrompida. Baixe o diário e o plano antes de sair desta página.');
     return;
@@ -166,7 +170,7 @@ if (account) {
       byId('key-status').textContent = 'Não foi possível abrir as chaves. Feche e abra esta seção para tentar de novo.';
     });
   });
-  byId('account-storage').textContent = 'Sua lista, seu diário e seu plano são salvos na sua conta. Use dados fictícios durante os testes públicos.';
+  byId('account-storage').textContent = 'Sua lista, sua jornada, seu diário e seu plano são salvos na sua conta. Use dados fictícios durante os testes públicos.';
   try {
     byId('import-local').hidden = Boolean(account.data) || !readLocal();
   } catch {
@@ -211,6 +215,9 @@ if (account) {
       const data = readLocal();
       if (!data) return;
       state = { ...emptyState(), ...data };
+      if (!validJourney(state.journey)) state.journey = [];
+      journey.reset();
+      journey.render();
       applySettings();
       renderTasks();
       renderNotes();
@@ -661,6 +668,9 @@ function ask(message) {
     if (result.section === 'biblioteca') link.addEventListener('click', () => {
       libraryQuestion = question;
     });
+    if (result.journeyType) link.addEventListener('click', () => {
+      addEventListener('hashchange', () => journey.openEntry(undefined, result.journeyType), { once: true });
+    });
     if (result.guide) link.addEventListener('click', () => {
       byId('care-topic').value = result.guide;
       renderGuide();
@@ -897,12 +907,20 @@ byId('export-plan').addEventListener('click', () => {
   if (summary) downloadText('Meu plano de cuidado\n\n' + summary, 'entredias-plano.txt');
 });
 
+const journey = setupJourney({
+  entries: () => state.journey, save, announce, today: dayKey, formatDay, element, editButton, removeButton,
+});
+
+const journeyShares = account ? setupJourneyShares({ accountRequest, journey, element }) : null;
+
 const reportForm = byId('report-form');
 const reportPreview = byId('report-preview');
 const reportContent = byId('report-content');
 let reportText = '';
 
 function clearReport() {
+  journeyShares?.clearCode();
+  byId('report-share-journey').hidden = true;
   reportPreview.hidden = true;
   reportContent.replaceChildren();
   byId('report-status').textContent = '';
@@ -919,6 +937,7 @@ function noteDay(note) {
 reportForm.addEventListener('input', () => {
   clearReport();
   byId('report-period').hidden = !byId('report-notes').checked;
+  byId('report-journey-entries').hidden = !byId('report-journey').checked;
 });
 
 reportForm.addEventListener('submit', event => {
@@ -932,6 +951,15 @@ reportForm.addEventListener('submit', event => {
     byId('report-status').textContent = 'A data final deve ser igual ou posterior à data inicial.';
     byId('report-end').focus();
     return;
+  }
+  if (byId('report-journey').checked) {
+    const selected = journey.selectedSummary();
+    if (!selected) {
+      byId('report-status').textContent = 'Selecione registros da jornada ou desmarque a opção de incluí-los.';
+      (byId('report-journey-choices').querySelector('input') ?? byId('report-journey')).focus();
+      return;
+    }
+    parts.push(['Jornada de cuidado', selected]);
   }
   if (purpose) parts.push(['Assunto da consulta', purpose]);
   if (byId('report-plan').checked) {
@@ -969,6 +997,7 @@ reportForm.addEventListener('submit', event => {
   }
   reportText = ['Resumo para consulta · EntreDias', ...parts.map(part => part.join('\n'))].join('\n\n');
   reportPreview.hidden = false;
+  byId('report-share-journey').hidden = !journeyShares || !byId('report-journey').checked;
   reportPreview.focus();
 });
 
@@ -988,11 +1017,16 @@ for (const setting of settings) {
 }
 
 byId('erase').addEventListener('click', () => {
-  if (!confirm('Apagar a rotina, o plano, os registros, as preferências e a conversa aberta?')) return;
+  if (!confirm('Apagar a rotina, o plano, a jornada, os registros, as preferências e a conversa aberta? Os compartilhamentos da jornada também serão revogados.')) return;
   clearReport();
   reportForm.reset();
   byId('report-period').hidden = true;
   state = emptyState();
+  byId('report-journey-entries').hidden = true;
+  journey.reset();
+  journey.resetSelection();
+  journey.render();
+  journeyShares?.reset();
   clearChat();
   byId('lia-autospeak').checked = false;
   resetTaskForm();
@@ -1003,7 +1037,7 @@ byId('erase').addEventListener('click', () => {
   renderNotes();
   renderPlan();
   if (account) {
-    save('Dados apagados da conta.');
+    save('Dados apagados da conta.', true);
     return;
   }
   try {
@@ -1083,6 +1117,7 @@ function updateVisibleDate() {
   if (workspaceAvailable && !document.hidden) {
     updateDate();
     renderReminders();
+    journey.overview();
   }
 }
 document.addEventListener('visibilitychange', updateVisibleDate);
@@ -1093,5 +1128,6 @@ if (workspaceAvailable) {
   updateDate();
   renderNotes();
   renderPlan();
+  journey.render();
   if (storageIssue) announce('Os dados anteriores não puderam ser carregados neste navegador.');
 }

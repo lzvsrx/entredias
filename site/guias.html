@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Encontre serviços do SUS e referências de cuidado e prevenção ao longo da vida.">
+<title>Prevenção e serviços do SUS | EntreDias</title>
+<link rel="icon" href="assets/entredias-icone.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="public-preferences.mjs"></script>
+</head>
+<body class="public-page care-guides">
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<header class="public-header">
+  <a class="brand" href="./"><span class="mark" aria-hidden="true">✳</span> EntreDias</a>
+  <details class="public-reading">
+    <summary>Ajustar leitura</summary>
+    <label><input type="checkbox" id="public-large"> Texto maior</label>
+    <label><input type="checkbox" id="public-contrast"> Alto contraste</label>
+    <label><input type="checkbox" id="public-spacing"> Mais espaço no texto</label>
+    <label><input type="checkbox" id="public-simple"> Tela simples</label>
+  </details>
+</header>
+<main id="main" class="view" tabindex="-1">
+  <h1>Prevenção e serviços do SUS</h1>
+  <p>Encontre onde buscar atendimento e prepare seus próximos passos. Para guardar datas, dúvidas e orientações recebidas, abra a jornada no seu espaço de cuidado.</p>
+  <div class="entry-actions">
+    <a class="button" href="app.html#jornada">Abrir minha jornada</a>
+    <a class="button secondary" href="app.html?local=1#jornada">Experimentar sem conta</a>
+  </div>
+  <nav aria-label="Seções do guia" class="guide-nav">
+    <ul>
+      <li><a href="#servicos">Buscar serviços</a></li>
+      <li><a href="#fases">Prevenção ao longo da vida</a></li>
+      <li><a href="#trilhas">Trilhas por área de saúde</a></li>
+    </ul>
+  </nav>
+  <section class="panel" aria-labelledby="servicos">
+    <h2 id="servicos">Buscar serviços por município</h2>
+    <ol>
+      <li>Abra a consulta oficial do CNES. Selecione o estado e o município. Marque <strong>Sim</strong> em <strong>Atende SUS</strong>.</li>
+      <li>Informe o nome do serviço, se souber. Exemplos de serviços para procurar são UBS, CAPS, Centro Especializado em Reabilitação (CER) e Serviço de Atenção Domiciliar (SAD).</li>
+      <li>Confirme com a unidade ou a Secretaria de Saúde o horário, o acesso físico, o apoio de comunicação e se precisa de encaminhamento.</li>
+    </ol>
+    <ul class="source-links">
+      <li><a href="https://estabelecimentos.saude.gov.br/pages/estabelecimentos/consulta.jsp">Consultar estabelecimentos no CNES</a></li>
+      <li><a href="https://www.gov.br/saude/pt-br/composicao/seidigi/meususdigital">Consultar seus registros no Meu SUS Digital</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="fases">
+    <h2 id="fases">Prevenção ao longo da vida</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>Infância</h3><p>Reúna a caderneta, datas de vacinação, dúvidas sobre desenvolvimento, alimentação e saúde bucal para conversar na UBS.</p>
+        <a href="https://www.gov.br/saude/pt-br/assuntos/noticias/2026/agosto/vacinas-consultas-e-brincadeiras-veja-como-o-sus-cuida-dos-primeiros-anos-de-vida">Ministério da Saúde · Cuidado na infância</a>
+      </article>
+      <article class="card">
+        <h3>Adolescência</h3><p>Separe dúvidas sobre mudanças no corpo, alimentação, sexualidade, vacinação e saúde mental. Pergunte à equipe como funciona a conversa em privado.</p>
+        <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-do-adolescente">Ministério da Saúde · Saúde do adolescente</a>
+      </article>
+      <article class="card">
+        <h3>Gestação e pós-parto</h3><p>Guarde as datas registradas pela equipe, os exames pedidos, a referência da maternidade e o retorno combinado após o parto.</p>
+        <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-mulher/publicacoes/caderneta-brasileira-da-gestante.pdf/%40%40download/file">Ministério da Saúde · Caderneta Brasileira da Gestante (PDF)</a>
+      </article>
+      <article class="card">
+        <h3>Vida adulta</h3><p>Leve o histórico de consultas, vacinas e exames anteriores. Pergunte quais ações de prevenção fazem sentido para sua idade, exposições e histórico.</p>
+        <a href="https://www.gov.br/saude/pt-br/vacinacao/calendario">Ministério da Saúde · Calendário de vacinação</a>
+      </article>
+      <article class="card">
+        <h3>Envelhecimento</h3><p>Converse sobre autonomia, mobilidade, visão, audição e dificuldades em casa. Leve a lista de medicamentos e as prioridades da pessoa idosa.</p>
+        <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-pessoa-idosa">Ministério da Saúde · Saúde da pessoa idosa</a>
+      </article>
+    </div>
+  </section>
+  <section aria-labelledby="trilhas">
+    <h2 id="trilhas">Trilhas por área de saúde</h2>
+    <div class="panel guidance">
+      <details>
+        <summary>Saúde mental</summary>
+        <p>Procure a UBS ou a Rede de Atenção Psicossocial, conforme a oferta local. Leve dúvidas e mudanças percebidas na rotina e combine os contatos para continuar o cuidado.</p>
+        <a href="https://www.gov.br/saude/pt-br/composicao/saes/desmad/raps/caps/caps/">Ministério da Saúde · CAPS</a>
+      </details>
+      <details>
+        <summary>Saúde bucal</summary>
+        <p>Pergunte na UBS como funciona o atendimento odontológico. Leve a lista de medicamentos e alergias e anote o retorno e as orientações entregues pela equipe.</p>
+        <a href="https://www.gov.br/saude/pt-br/composicao/saps/brasil-sorridente">Ministério da Saúde · Brasil Sorridente</a>
+      </details>
+      <details>
+        <summary>Saúde sexual, reprodutiva e prevenção de infecções</summary>
+        <p>Consulte a UBS ou o serviço de referência sobre prevenção, testagem, vacinação e planejamento reprodutivo. Registre o retorno acertado com a equipe.</p>
+        <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-mulher/saude-sexual-e-reprodutiva/">Ministério da Saúde · Saúde sexual e reprodutiva</a>
+      </details>
+      <details>
+        <summary>Alimentação e nutrição</summary>
+        <p>Leve dúvidas sobre alimentos acessíveis, tempo de preparo e como adaptar a rotina. Se tem restrições orientadas por uma equipe, guarde essas orientações junto ao plano.</p>
+        <a href="https://www.gov.br/saude/pt-br/composicao/saps/promocao-da-saude/guias-alimentares/guias-alimentares">Ministério da Saúde · Guias alimentares</a>
+      </details>
+      <details>
+        <summary>Saúde do trabalhador</summary>
+        <p>Conte à equipe quais atividades e exposições fazem parte do trabalho e quando surgiram os problemas. Pergunte sobre a rede de referência e guarde os encaminhamentos.</p>
+        <a href="https://www.gov.br/saude/pt-br/composicao/svsa/saude-do-trabalhador/renast/renast">Ministério da Saúde · Renast e Cerest</a>
+      </details>
+      <details>
+        <summary>Doenças infecciosas e imunização</summary>
+        <p>Leve registros de vacinação, testagens e orientações anteriores à equipe. Pergunte à sala de vacinas quais orientações vigentes se aplicam ao seu caso, inclusive quando há condições imunológicas especiais.</p>
+        <a href="https://www.gov.br/saude/pt-br/vacinacao/calendario">Ministério da Saúde · Vacinação e grupos especiais</a>
+      </details>
+      <details>
+        <summary>Oncologia</summary>
+        <p>Guarde exames, encaminhamentos e a lista de medicamentos. Informe-se na rede local sobre a unidade de referência e anote quem acompanha o retorno.</p>
+        <a href="https://www.gov.br/inca/pt-br/assuntos/cancer/tratamento/onde-tratar-pelo-sus">INCA · Onde tratar pelo SUS</a>
+      </details>
+      <details>
+        <summary>Doenças raras e múltiplas condições</summary>
+        <p>Reúna uma linha do tempo, exames e nomes das equipes. Pergunte quem coordena o acompanhamento e como um serviço pode receber orientações do outro.</p>
+        <a href="https://www.gov.br/saude/pt-br/composicao/saes/doencas-raras/linha-de-cuidados">Ministério da Saúde · Linha de cuidado de doenças raras</a>
+      </details>
+      <details>
+        <summary>Deficiência, reabilitação e tecnologia assistiva</summary>
+        <p>Informe as atividades que a pessoa quer realizar e sua forma preferida de se comunicar. Pergunte sobre avaliação, treino, ajuste, manutenção e reposição dos recursos.</p>
+        <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-pessoa-com-deficiencia/rcpd">Ministério da Saúde · Rede de Cuidados à Pessoa com Deficiência</a>
+      </details>
+      <details>
+        <summary>Cuidado em casa, cuidadores e cuidados paliativos</summary>
+        <p>Combine com a equipe as tarefas, responsáveis, orientações por escrito e como falar com o serviço entre visitas. Registre as preferências e o apoio que a pessoa quer receber.</p>
+        <ul class="source-links">
+          <li><a href="https://www.gov.br/saude/pt-br/composicao/saes/dahu/atencao-domiciliar/modalidades/modalidades-de-atencao-domiciliar">Ministério da Saúde · Atenção domiciliar</a></li>
+          <li><a href="https://www.gov.br/saude/pt-br/composicao/saes/cuidados-paliativos/saiba-mais-sobre-o-pncp/saiba-mais-sobre-o-pncp/">Ministério da Saúde · Política Nacional de Cuidados Paliativos</a></li>
+        </ul>
+      </details>
+    </div>
+  </section>
+  <footer>EntreDias · <a href="fontes.html">Fontes e créditos</a></footer>
+</main>
+</body>
+</html>

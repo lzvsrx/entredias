@@ -90,6 +90,14 @@ export function respond(message, context = null, simple = false) {
       draft: message.slice(message.indexOf(':') + 1).trim(),
     };
   }
+  if (/\b(jornada de cuidado|alta hospitalar|registro de alta|encaminhamento pendente|reposicao de material|retorno pendente)\b/.test(query)) {
+    const journeyType = /\balta\b/.test(query) ? 'alta' : /\bencaminhamento\b/.test(query) ? 'encaminhamento'
+      : /\breposicao\b/.test(query) ? 'material' : 'consulta';
+    return {
+      answer: 'Na jornada você pode guardar o que foi combinado, a data, o responsável e o próximo passo. Abra o registro, confira as informações e salve quando estiver pronto.',
+      section: 'jornada', journeyType, context,
+    };
+  }
   if (/\b(doses?|dosagem|quantos mg|posologia|prescricao|diagnosticar|diagnostico|que doenca|o que eu tenho|remedios?|medicamentos?|tomar|suspender|parar de|cura|tratar|tratamentos?|posso comer|o que comer)\b/.test(query)) {
     return { answer: 'Para decisões de tratamento, diagnóstico, alimentação ou medicamentos, consulte a equipe que conhece seu histórico. Na Biblioteca de saúde você encontra protocolos do SUS e pode pesquisar pelo nome da condição.', section: 'biblioteca', sources: [healthSources.pcdt] };
   }

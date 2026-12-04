@@ -17,6 +17,7 @@
     }
   ],
   "main": "server/worker.mjs",
+  "triggers": { "crons": ["0 * * * *"] },
   "compatibility_flags": [
     "nodejs_compat"
   ],
