@@ -2,6 +2,8 @@ const key = 'entredias-entrada';
 const options = {
   'public-large': 'large',
   'public-contrast': 'contrast',
+  'public-spacing': 'extra-spacing',
+  'public-simple': 'simple',
 };
 let preferences = {};
 try {

@@ -21,6 +21,7 @@ O projeto pertence a **Luiz Otavio Valenzi Sousa e Stéphanie Baganha Junqueira*
 | Ficha de saúde | Registrar no plano os medicamentos em uso, alergias ou reações conhecidas e o contato de uma pessoa de confiança. |
 | Resumo para consulta | Escolher separadamente o plano, a ficha de saúde, os cuidados semanais e as anotações de um período. Conferir a prévia e baixar em texto, imprimir ou salvar como PDF pelo navegador. |
 | Assistente | Escolher um assunto por botão ou escrever livremente. O assistente ajuda a organizar uma rotina, preparar uma consulta e localizar referências. Usa regras próprias em português, sem API de IA externa. |
+| Prancha de comunicação | Mostrar frases de atendimento com botões grandes, sem conta. Oferece leitura com voz local em português quando disponível. |
 | Biblioteca de saúde | Buscar condições, protocolos do SUS, especialidades, fichas de tratamentos e referências internacionais. |
 
 ### Acompanhamento com a equipe
@@ -102,3 +103,7 @@ npm run deploy
 ```
 
 Os testes realizados no Chrome incluíram criação de conta com chave simulada, entrada e saída, persistência e exclusão de registros, convite e revogação de acesso, exibição de orientações na rotina, filtros da biblioteca e layout com 320 px de largura.
+
+## Ética em pesquisa e testes de acessibilidade
+
+Consulte o [roteiro de verificação técnica, requisitos para estudos e referências de acessibilidade](docs/etica-e-acessibilidade.md).

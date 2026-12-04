@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Prancha de comunicação | EntreDias</title>
+<link rel="icon" href="assets/entredias-icone.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="public-preferences.mjs"></script>
+<script type="module" src="comunicacao.mjs"></script>
+</head>
+<body class="public-page">
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<header class="public-header">
+  <a class="brand" href="./">EntreDias</a>
+  <details class="public-reading">
+    <summary>Ajustar leitura</summary>
+    <label><input type="checkbox" id="public-large"> Texto maior</label>
+    <label><input type="checkbox" id="public-contrast"> Alto contraste</label>
+    <label><input type="checkbox" id="public-spacing"> Mais espaço no texto</label>
+    <label><input type="checkbox" id="public-simple"> Tela simples</label>
+  </details>
+</header>
+<main id="main" class="view" tabindex="-1">
+  <h1>Prancha de comunicação</h1>
+  <p>Escolha uma frase. Mostre a mensagem para a pessoa com você. A prancha não salva suas escolhas.</p>
+  <noscript><p>Para ampliar as frases e ouvir as mensagens, ative o JavaScript.</p></noscript>
+  <div class="panel">
+    <h2>O que você quer dizer?</h2>
+    <div class="communication-buttons">
+      <button type="button" data-phrase="Sim."><span aria-hidden="true">✓</span> Sim</button>
+      <button type="button" data-phrase="Não."><span aria-hidden="true">✕</span> Não</button>
+      <button type="button" data-phrase="Preciso de ajuda."><span aria-hidden="true">✋</span> Ajuda</button>
+      <button type="button" data-phrase="Estou com dor."><span aria-hidden="true">⚡</span> Dor</button>
+      <button type="button" data-phrase="Preciso de uma pausa."><span aria-hidden="true">⏸</span> Pausa</button>
+      <button type="button" data-phrase="Pode explicar mais devagar?"><span aria-hidden="true">↻</span> Repita devagar</button>
+      <button type="button" data-phrase="Pode escrever o que você disse?"><span aria-hidden="true">✎</span> Escreva, por favor</button>
+      <button type="button" data-phrase="Preciso de intérprete de Libras."><span aria-hidden="true">🤟</span> Intérprete de Libras</button>
+    </div>
+    <h2 id="message-title">Mensagem para mostrar</h2>
+    <p id="communication-message" class="communication-message" role="status" aria-labelledby="message-title">Escolha uma frase acima.</p>
+    <div class="entry-actions">
+      <button type="button" id="say-message" hidden disabled>Ouvir mensagem</button>
+      <button type="button" id="stop-message" hidden disabled>Parar áudio</button>
+      <button type="button" id="clear-message" disabled>Limpar mensagem</button>
+    </div>
+    <p id="communication-audio">A leitura em voz alta depende de uma voz local em português no aparelho.</p>
+  </div>
+  <p>Em uma urgência, peça ajuda a alguém próximo ou ligue para o <a href="tel:192">SAMU 192 no Brasil</a>.</p>
+</main>
+</body>
+</html>

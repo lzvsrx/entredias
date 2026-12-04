@@ -161,6 +161,7 @@ summary { cursor: pointer; padding-block: .65rem; }
   padding: 1.15rem clamp(1rem, 5vw, 5rem);
 }
 .public-header > a:last-child { padding-block: .65rem; }
+.account-page > .panel > p > a:only-child { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
 .public-page main { padding-top: clamp(1rem, 3vw, 2rem); }
 .public-actions, .account-strip { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; }
 .public-actions > a { min-height: 2.75rem; display: inline-flex; align-items: center; }
@@ -291,9 +292,9 @@ summary { cursor: pointer; padding-block: .65rem; }
   .workspace #inicio .cards { grid-template-columns: 1fr; }
 }
 .contrast .presentation .hero, .contrast .workspace .hero { background: #1d1037; }
-.contrast .landscape, .simple .landscape, .contrast .account-page::before { display: none; }
-.contrast .account-page, .simple .workspace .hero, .contrast .presentation .hero, .contrast .workspace .hero { grid-template-columns: 1fr; }
-.contrast .account-page > .panel { max-width: 37rem; margin-inline: auto; border-radius: 1rem; }
+.contrast .landscape, .simple .landscape, :is(.contrast, .simple) .account-page::before { display: none; }
+:is(.contrast, .simple) .account-page, .simple .workspace .hero, .contrast .presentation .hero, .contrast .workspace .hero { grid-template-columns: 1fr; }
+:is(.contrast, .simple) .account-page > .panel { max-width: 37rem; margin-inline: auto; border-radius: 1rem; }
 @media (forced-colors: active) {
   .landscape, .account-page::before { display: none; }
   .account-page, .presentation .hero, .workspace .hero { grid-template-columns: 1fr; }
@@ -341,3 +342,9 @@ summary { cursor: pointer; padding-block: .65rem; }
 .routine-alert ul { padding-inline-start: 1.35rem; overflow-wrap: anywhere; }
 .key-settings summary { font-weight: 750; }
 .key-settings ul:empty, #key-status:empty { display: none; }
+
+.communication-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .75rem; }
+.communication-buttons button { display: grid; align-content: center; justify-items: center; gap: .25rem; min-block-size: 4.5rem; overflow-wrap: anywhere; }
+.communication-buttons span { font-size: 1.5rem; }
+.communication-message { background: var(--soft); color: var(--ink); padding: 1rem; border-radius: .65rem; font-size: clamp(1.5rem, 5vw, 2.65rem); font-weight: 700; }
+.simple .communication-buttons { grid-template-columns: 1fr; }
