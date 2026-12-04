@@ -1,6 +1,7 @@
 import { respond } from './assistant.mjs';
 import { careSources, guides } from './care-guide.mjs';
 import { sourceInstitution } from './health-sources.mjs';
+import { setupDictation } from './lia-dictation.mjs';
 
 const byId = id => document.getElementById(id);
 const key = 'entredias-v1';
@@ -74,8 +75,37 @@ if (localMode) {
 const workspaceAvailable = localMode || Boolean(account);
 let context = null;
 let speechVoice;
+let activeSpeech;
 let lastAnswer = '';
 let currentDay = '';
+let liaReaction = 'ready';
+let dictating = false;
+let speakingForLia = false;
+const liaGreeting = byId('messages').textContent.trim();
+const liaStates = {
+  ready: 'Pronta para conversar',
+  replied: 'Resposta disponível',
+  action: 'Próximo passo sugerido',
+  urgent: 'Orientação de urgência',
+  listening: 'Ouvindo sua mensagem',
+  speaking: 'Lendo a resposta',
+};
+
+function renderLia() {
+  const reaction = dictating ? 'listening' : speakingForLia ? 'speaking' : liaReaction;
+  byId('lia-profile').dataset.state = reaction;
+  byId('lia-state').textContent = liaStates[reaction];
+}
+
+const stopDictation = setupDictation({
+  button: byId('dictate'), field: byId('question'),
+  status: byId('dictation-status'), help: byId('dictation-help'),
+  onListening(listening) {
+    if (listening) stopSpeech();
+    dictating = listening;
+    renderLia();
+  },
+});
 
 function announce(message) {
   byId('status').textContent = message;
@@ -609,15 +639,19 @@ function updateDate() {
 function ask(message) {
   const question = message.trim();
   if (!question) return;
+  stopDictation();
+  stopSpeech();
   const result = respond(question, context, Boolean(state.simple));
   context = result.context ?? null;
   lastAnswer = result.answer;
   const user = element('p', 'Você: ' + question);
   user.className = 'question';
-  const reply = element('p', 'EntreDias: ' + result.answer);
+  const reply = element('p', 'Lia: ' + result.answer);
   reply.className = 'reply';
   if (result.section || result.emergency) {
-    const link = element('a', result.emergency ? 'Ligar para o SAMU 192' : 'Abrir ' + sections[result.section]);
+    const label = result.emergency ? 'Ligar para o SAMU 192'
+      : result.draft ? 'Abrir rascunho no diário' : 'Abrir ' + sections[result.section];
+    const link = element('a', label);
     link.className = 'reply-action';
     link.href = result.emergency ? 'tel:192' : '#' + result.section;
     if (result.section === 'biblioteca') link.addEventListener('click', () => {
@@ -628,7 +662,21 @@ function ask(message) {
       renderGuide();
       openGuide(true);
     });
+    if (result.draft) link.addEventListener('click', () => {
+      const occupied = editingNote || Object.values(noteFields).some(id => byId(id).value.trim());
+      if (!occupied) byId('note').value = result.draft;
+      byId('note-draft-status').textContent = occupied
+        ? 'Já há uma anotação aberta. O conteúdo do diário foi preservado.'
+        : 'Rascunho da conversa. Revise o texto antes de salvar.';
+      byId('note-draft-status').hidden = false;
+    });
     reply.append(document.createElement('br'), link);
+    if (result.section === 'consulta') {
+      const summary = element('a', 'Montar resumo para consulta');
+      summary.className = 'reply-action';
+      summary.href = '#resumo';
+      reply.append(document.createElement('br'), summary);
+    }
   }
   if (result.sources?.length) {
     const credits = element('span', 'Leituras relacionadas');
@@ -644,6 +692,10 @@ function ask(message) {
   log.append(user, reply);
   log.scrollTop = log.scrollHeight;
   byId('read').hidden = !speechVoice;
+  byId('clear-chat').hidden = false;
+  liaReaction = result.emergency ? 'urgent' : result.section ? 'action' : 'replied';
+  renderLia();
+  if (byId('lia-autospeak').checked) speak(lastAnswer, true);
 }
 
 byId('chat-form').addEventListener('submit', event => {
@@ -655,6 +707,27 @@ byId('chat-form').addEventListener('submit', event => {
 for (const prompt of document.querySelectorAll('[data-question]')) {
   prompt.addEventListener('click', () => ask(prompt.dataset.question));
 }
+
+function clearChat() {
+  stopDictation();
+  stopSpeech();
+  context = null;
+  lastAnswer = '';
+  liaReaction = 'ready';
+  const greeting = element('p', liaGreeting);
+  greeting.className = 'reply';
+  byId('messages').replaceChildren(greeting);
+  byId('read').hidden = true;
+  byId('clear-chat').hidden = true;
+  byId('question').value = '';
+  byId('dictation-status').textContent = '';
+  renderLia();
+}
+
+byId('clear-chat').addEventListener('click', () => {
+  clearChat();
+  byId('question').focus();
+});
 
 function resetTaskForm() {
   editingTask = null;
@@ -707,6 +780,7 @@ const noteFields = { condition: 'condition', occurred: 'note-date', mood: 'note-
 function resetNoteForm() {
   editingNote = null;
   byId('diary-form').reset();
+  byId('note-draft-status').hidden = true;
   byId('diary-submit').textContent = 'Salvar anotação';
   byId('diary-cancel').hidden = true;
 }
@@ -915,13 +989,8 @@ byId('erase').addEventListener('click', () => {
   reportForm.reset();
   byId('report-period').hidden = true;
   state = emptyState();
-  context = null;
-  lastAnswer = '';
-  window.speechSynthesis?.cancel();
-  byId('messages').replaceChildren(element('p', 'Como posso ajudar você hoje?'));
-  byId('messages').firstChild.className = 'reply';
-  byId('read').hidden = true;
-  byId('question').value = '';
+  clearChat();
+  byId('lia-autospeak').checked = false;
   resetTaskForm();
   resetNoteForm();
   openGuide(false);
@@ -941,43 +1010,64 @@ byId('erase').addEventListener('click', () => {
   }
 });
 
+function stopSpeech() {
+  if (!activeSpeech) return;
+  const wasLia = speakingForLia;
+  activeSpeech = undefined;
+  speakingForLia = false;
+  window.speechSynthesis.cancel();
+  if (document.activeElement === byId('stop-voice')) byId('listen-page').focus();
+  if (document.activeElement === byId('stop-lia-voice')) byId('read').focus();
+  byId('stop-voice').hidden = true;
+  byId('stop-lia-voice').hidden = true;
+  if (wasLia) renderLia();
+}
+
+function speak(text, asLia = false) {
+  if (!speechVoice || !text) return;
+  stopDictation();
+  stopSpeech();
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.voice = speechVoice;
+  speech.lang = speechVoice.lang;
+  activeSpeech = speech;
+  speakingForLia = asLia;
+  speech.onend = speech.onerror = () => {
+    if (activeSpeech === speech) stopSpeech();
+  };
+  byId('stop-voice').hidden = false;
+  byId('stop-lia-voice').hidden = !asLia;
+  renderLia();
+  speechSynthesis.speak(speech);
+}
+
 if ('speechSynthesis' in window) {
-  const stop = () => {
-    speechSynthesis.cancel();
-    byId('stop-voice').hidden = true;
-  };
-  const speak = text => {
-    if (!speechVoice || !text) return;
-    stop();
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.voice = speechVoice;
-    speech.lang = speechVoice.lang;
-    speech.onend = speech.onerror = () => { byId('stop-voice').hidden = true; };
-    byId('stop-voice').hidden = false;
-    speechSynthesis.speak(speech);
-  };
   const refreshVoice = () => {
     speechVoice = speechSynthesis.getVoices().find(voice => voice.localService && /^pt(?:-|$)/i.test(voice.lang));
     byId('read').hidden = !speechVoice || !lastAnswer;
     byId('listen-page').hidden = !speechVoice;
+    byId('lia-autospeak-setting').hidden = !speechVoice;
     byId('voice-availability').textContent = speechVoice
-      ? 'Use Ouvir esta página para escutar o conteúdo visível. O áudio só começa quando você pede.'
+      ? 'Use Ouvir esta página para escutar o conteúdo visível. Você também pode ativar a leitura das respostas da Lia.'
       : 'Para ouvir, instale ou habilite uma voz em português no seu aparelho.';
   };
   refreshVoice();
   speechSynthesis.addEventListener('voiceschanged', refreshVoice);
-  byId('read').addEventListener('click', () => speak(lastAnswer));
+  byId('read').addEventListener('click', () => speak(lastAnswer, true));
   byId('listen-page').addEventListener('click', () => {
     const view = document.querySelector('.view:not([hidden])');
-    // innerText follows visible content without reading typed form values.
     speak(view.innerText);
   });
-  byId('stop-voice').addEventListener('click', () => {
-    stop();
-    byId('listen-page').focus();
-  });
-  addEventListener('hashchange', stop);
+  byId('stop-voice').addEventListener('click', stopSpeech);
+  byId('stop-lia-voice').addEventListener('click', stopSpeech);
 }
+
+function stopConversationAudio() {
+  stopDictation();
+  stopSpeech();
+}
+addEventListener('hashchange', stopConversationAudio);
+addEventListener('pagehide', stopConversationAudio);
 
 addEventListener('hashchange', () => {
   if (!workspaceAvailable) return;

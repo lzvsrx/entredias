@@ -348,3 +348,18 @@ summary { cursor: pointer; padding-block: .65rem; }
 .communication-buttons span { font-size: 1.5rem; }
 .communication-message { background: var(--soft); color: var(--ink); padding: 1rem; border-radius: .65rem; font-size: clamp(1.5rem, 5vw, 2.65rem); font-weight: 700; }
 .simple .communication-buttons { grid-template-columns: 1fr; }
+
+.lia-intro { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem; }
+.lia-intro img { width: clamp(3.5rem, 12vw, 6rem); height: auto; border-radius: 1rem; }
+.lia-intro h1 { font-size: clamp(1.65rem, 4vw, 2.55rem); }
+.lia-intro .lia-state { display: inline-block; color: var(--ink); background: var(--soft); border-radius: .5rem; padding: .3rem .55rem; margin: 0; font-weight: 650; }
+.lia-intro[data-state="urgent"] .lia-state { border: 2px solid currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .lia-intro[data-state="speaking"] img, .lia-intro[data-state="listening"] img {
+    animation: lia-responds .45s ease-out;
+  }
+  @keyframes lia-responds { 50% { transform: scale(1.05); } }
+}
+.simple .lia-intro img { display: none; }
+.simple .lia-intro { grid-template-columns: 1fr; }
+#dictation-status:empty { display: none; }

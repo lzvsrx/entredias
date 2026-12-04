@@ -20,7 +20,7 @@ O projeto pertence a **Luiz Otavio Valenzi Sousa e Stéphanie Baganha Junqueira*
 | Plano de cuidado | Reunir objetivos, contatos, orientações, perguntas para consulta, preferências de apoio e próximos passos. Oferece perguntas por tema, prévia e download do plano salvo. |
 | Ficha de saúde | Registrar no plano os medicamentos em uso, alergias ou reações conhecidas e o contato de uma pessoa de confiança. |
 | Resumo para consulta | Escolher separadamente o plano, a ficha de saúde, os cuidados semanais e as anotações de um período. Conferir a prévia e baixar em texto, imprimir ou salvar como PDF pelo navegador. |
-| Assistente | Escolher um assunto por botão ou escrever livremente. O assistente ajuda a organizar uma rotina, preparar uma consulta e localizar referências. Usa regras próprias em português, sem API de IA externa. |
+| Lia, assistente virtual | Conversar por texto, abrir ações de cuidado e preparar rascunhos para revisão. Usa regras próprias em português. Os recursos de ditado e leitura dependem do suporte local a português no navegador ou aparelho. |
 | Prancha de comunicação | Mostrar frases de atendimento com botões grandes, sem conta. Oferece leitura com voz local em português quando disponível. |
 | Biblioteca de saúde | Buscar condições, protocolos do SUS, especialidades, fichas de tratamentos e referências internacionais. |
 

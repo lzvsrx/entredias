@@ -83,8 +83,24 @@ export function respond(message, context = null, simple = false) {
   if (/\b(emergencia|urgencia|192|dor no peito|falta de ar|sem ar|nao consigo respirar|desmaio|desmaiou|convulsao|perda de consciencia|sangramento intenso|quero morrer|quero me matar|vou me matar|me machucar|suicidio|tentei me matar)\b/.test(query)) {
     return { answer: 'Se há uma emergência acontecendo agora, acione o SAMU pelo 192 no Brasil. Em outro país, use o número local de emergência. Siga as instruções do serviço de emergência.', emergency: true, sources: [healthSources.samu] };
   }
+  if (/^(?:anote|registre) no diario\s*:\s*\S/.test(query)) {
+    return {
+      answer: 'Posso levar esse texto para o diário. Abra o rascunho, revise e salve quando estiver pronto.',
+      section: 'diario',
+      draft: message.slice(message.indexOf(':') + 1).trim(),
+    };
+  }
   if (/\b(doses?|dosagem|quantos mg|posologia|prescricao|diagnosticar|diagnostico|que doenca|o que eu tenho|remedios?|medicamentos?|tomar|suspender|parar de|cura|tratar|tratamentos?|posso comer|o que comer)\b/.test(query)) {
     return { answer: 'Para decisões de tratamento, diagnóstico, alimentação ou medicamentos, consulte a equipe que conhece seu histórico. Na Biblioteca de saúde você encontra protocolos do SUS e pode pesquisar pelo nome da condição.', section: 'biblioteca', sources: [healthSources.pcdt] };
+  }
+  if (/^(?:oi|ola|bom dia|boa tarde|boa noite)(?:[ ,]+lia)?[!.?\s]*$/.test(query)) {
+    return { answer: 'Olá! Sou a Lia. Quer organizar a rotina, contar como foi seu dia ou preparar uma consulta?', context };
+  }
+  if (/^(obrigad[oa]|valeu|agradeco)[!.?\s]*$/.test(query)) {
+    return { answer: 'De nada! Podemos continuar de onde paramos quando você quiser.', context };
+  }
+  if (/^quem (e voce|voce e|e lia)[!.?\s]*$/.test(query)) {
+    return { answer: 'Sou a Lia, personagem virtual do EntreDias. Posso ajudar você a organizar seus cuidados e preparar uma conversa com sua equipe.', context };
   }
   if (/\b(medic[oa]s?|especialidades?|especialistas?|protocolos?|biblioteca|cid|quem cuida|quem acompanha)\b/.test(query)) {
     return { answer: 'Na Biblioteca de saúde, você pode pesquisar especialidades e áreas de atuação reconhecidas pelo CFM, além de doenças e protocolos do SUS.', section: 'biblioteca', sources: [healthSources.cfm, healthSources.pcdt] };

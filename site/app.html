@@ -77,11 +77,17 @@
     </section>
   </section>
   <section id="assistente" class="view" hidden>
-    <h1>Assistente</h1>
-    <p>Ajuda para organizar seu cuidado e conversar com sua equipe de saúde. Para diagnóstico, doses e decisões de tratamento, procure sua equipe.</p>
+    <header class="lia-intro panel" id="lia-profile" data-state="ready">
+      <img src="assets/lia.webp" alt="" width="96" height="96">
+      <div>
+        <h1>Converse com a Lia</h1>
+        <p>Sou a personagem virtual do EntreDias. Posso ajudar a organizar seu cuidado. Para diagnóstico ou tratamento, procure sua equipe de saúde.</p>
+        <p id="lia-state" class="lia-state">Pronta para conversar</p>
+      </div>
+    </header>
     <p><a href="comunicacao.html">Mostrar uma frase em um atendimento</a></p>
     <div class="panel chat">
-      <div id="messages" role="log" aria-label="Conversa" tabindex="0"><p class="reply">Como posso ajudar você hoje?</p></div>
+      <div id="messages" role="log" aria-label="Conversa com a Lia" tabindex="0"><p class="reply">Lia: Olá! O que você quer organizar hoje?</p></div>
       <div class="prompts" aria-label="Sugestões">
         <button type="button" data-question="Quero organizar minha ileostomia">Ileostomia</button>
         <button type="button" data-question="Tenho uma doença rara">Doenças raras</button>
@@ -92,7 +98,15 @@
         <button type="button" data-question="Tenho dúvidas sobre imunidade">Imunidade</button>
       </div>
       <form id="chat-form"><label for="question">Sua mensagem</label><div class="row"><input id="question" name="question" required maxlength="600" placeholder="Ex. Quero organizar minha rotina"><button class="button">Enviar</button></div></form>
-      <button type="button" id="read" hidden>Ler última resposta em voz alta</button>
+      <div class="prompts">
+        <button type="button" id="dictate" hidden>Falar com a Lia</button>
+        <button type="button" id="read" hidden>Ler última resposta em voz alta</button>
+        <button type="button" id="stop-lia-voice" hidden>Parar voz da Lia</button>
+        <button type="button" id="clear-chat" hidden>Limpar conversa</button>
+      </div>
+      <label id="lia-autospeak-setting" hidden><input type="checkbox" id="lia-autospeak"> Ler novas respostas em voz alta</label>
+      <p id="dictation-help">Você pode digitar sua mensagem ou usar o ditado do teclado do aparelho, se disponível.</p>
+      <p id="dictation-status" role="status"></p>
     </div>
   </section>
   <section id="rotina" class="view" hidden>
@@ -125,6 +139,7 @@
   <section id="diario" class="view" hidden>
     <h1>Diário de saúde</h1><p>Registre o que mudou, quando começou e como isso afetou seu dia.</p>
     <form id="diary-form" class="panel">
+      <p id="note-draft-status" role="status" hidden></p>
       <label for="condition">Assunto (opcional)</label><input id="condition" maxlength="120" placeholder="Ex. Bolsa, sono ou mobilidade">
       <label for="note-date">Em que dia isso aconteceu? (opcional)</label><input id="note-date" type="date">
       <label for="note-mood">Como você se sentiu? (opcional)</label>
