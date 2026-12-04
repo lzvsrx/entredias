@@ -311,6 +311,7 @@ function showMoreLibraryEntries(openGuide = false) {
         credit.append(treatmentSource);
         details.append(
           element('h3', 'Medicamentos e outros métodos de cuidado'), list,
+          element('h3', 'Produtos e recursos usados'), element('p', entry.treatment.products),
           element('h3', 'Como a equipe acompanha'), element('p', entry.treatment.followup),
           credit,
         );
@@ -371,7 +372,10 @@ async function searchLibrary() {
       }));
       libraryIndex = [...guides, ...careSources, ...entries].map(entry => ({
         ...entry,
-        index: normalizeSearch([entry.title, entry.terms, entry.team, ...(entry.treatment?.options.flat() ?? [])].filter(Boolean).join(' ')),
+        index: normalizeSearch([
+          entry.title, entry.terms, entry.team, entry.treatment?.products,
+          ...(entry.treatment?.options.flat() ?? []),
+        ].filter(Boolean).join(' ')),
       }));
     } catch {
       byId('library-count').textContent = 'O índice não carregou. Recarregue a página ou consulte as fontes abaixo.';
